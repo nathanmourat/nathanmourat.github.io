@@ -3,7 +3,8 @@
 Site statique : une seule page `index.html` (HTML, CSS, JavaScript), servie par GitHub Pages.
 
 - Animations : GSAP 3.12.5 + ScrollTrigger (CDN cdnjs). Sans GSAP, ou avec « réduire les animations » activé, tout le contenu reste affiché sans animation.
-- Polices : Archivo (titres, axe de largeur animé), IBM Plex Sans et IBM Plex Mono (Google Fonts).
+- Polices (Google Fonts) : Archivo pour les titres, IBM Plex Sans pour les textes, IBM Plex Mono pour les données uniquement (mesures, dates, repères).
+- Mouvement : un moment animé en haut de page (nom et schéma), le rail des projets et le dévoilement des photos. Le texte reste toujours visible.
 - Schéma PV + stockage du haut de page : SVG animé en JavaScript, curseur d'ensoleillement (démo illustrative, P ≈ Pc × G / 1000).
 - Bilingue FR / EN : chaque texte traduit porte un attribut `data-en`.
 

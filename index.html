@@ -35,7 +35,8 @@
 </script>
 <style>
 /* DA « Énergie technique » : fond nuit, grille de plan, accent solaire orange, bleu pour le continu côté stockage.
-   Titres en Archivo (axe de largeur animé), texte en IBM Plex Sans, repères en IBM Plex Mono. */
+   Archivo pour les titres, IBM Plex Sans pour tout ce qui se lit, IBM Plex Mono réservé aux données :
+   mesures, dates, repères de bornes et textes du schéma. */
 :root{
   --bg:#0a0f12;
   --bg-2:#0d1419;
@@ -46,7 +47,7 @@
   --ink:#e8eef1;
   --ink-2:#c3cfd6;
   --muted:#93a4af;
-  --dim:#6a7e8c;
+  --dim:#8a9ca8;
   --accent:#ffa12e;
   --accent-hi:#ffd08a;
   --accent-ink:#1b1003;
@@ -61,26 +62,29 @@
   --maxw:1200px;
   --gut:clamp(16px,4vw,40px);
   --headh:64px;
-  --ease:cubic-bezier(.22,.8,.16,1);
+  --ease:cubic-bezier(.23,1,.32,1);
   color-scheme:dark;
 }
 
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html{scroll-behavior:smooth;scrollbar-color:var(--line-2) var(--bg);-webkit-text-size-adjust:100%}
 html.menu-open,html.lb-open{overflow:hidden}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--body);-webkit-font-smoothing:antialiased;caret-color:var(--accent)}
+h1,h2,h3,h4,h5{text-wrap:balance}
+p,li,dd,figcaption{text-wrap:pretty}
 main{overflow-x:clip}
 ::selection{background:var(--accent);color:var(--accent-ink)}
 img{display:block;max-width:100%;height:auto}
-a{color:inherit}
+a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+.ico{flex:none;width:1.15em;height:1.15em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.skip{position:fixed;left:16px;top:-64px;z-index:100;background:var(--accent);color:var(--accent-ink);padding:10px 14px;font:500 .8rem var(--mono);text-decoration:none;transition:top .2s}
+.skip{position:fixed;left:16px;top:-64px;z-index:100;background:var(--accent);color:var(--accent-ink);padding:10px 14px;font:500 .95rem var(--body);text-decoration:none;transition:top .2s}
 .skip:focus{top:12px}
 .wrap{width:100%;max-width:var(--maxw);margin-inline:auto;padding-inline:var(--gut)}
 
-/* ---- fond : grille de plan + halo solaire ---- */
+/* ---- fond : grille de plan ---- */
 .bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .bg-grid{
   position:absolute;inset:0;opacity:.55;
@@ -89,25 +93,24 @@ a{color:inherit}
   -webkit-mask-image:radial-gradient(ellipse 75% 60% at 72% 16%,#000 8%,transparent 72%);
           mask-image:radial-gradient(ellipse 75% 60% at 72% 16%,#000 8%,transparent 72%);
 }
-.bg-glow{position:absolute;width:70vmax;height:70vmax;right:-30vmax;top:-36vmax;background:radial-gradient(circle,rgba(255,161,46,.11),transparent 62%)}
 
 /* ---- barre du haut ---- */
 .topbar{position:fixed;inset:0 0 auto;z-index:50;height:var(--headh);border-bottom:1px solid transparent;transition:background-color .3s,border-color .3s}
 .topbar.scrolled,.menu-open .topbar{background:rgba(10,15,18,.84);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom-color:var(--line)}
 .topbar .wrap{height:100%;display:flex;align-items:center;gap:20px}
-.brand{display:flex;align-items:center;gap:10px;margin-right:auto;text-decoration:none;font:700 .95rem/1 var(--display);letter-spacing:.03em;text-transform:uppercase}
-.brand-mark{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--accent);color:var(--accent);font:500 .68rem/1 var(--mono);letter-spacing:.04em}
+@media (max-width:440px){.topbar .wrap{gap:10px}}
+.brand{display:flex;align-items:center;min-height:44px;margin-right:auto;white-space:nowrap;text-decoration:none;font:700 .95rem/1 var(--display);letter-spacing:.03em;text-transform:uppercase}
 .nav{display:flex;gap:26px}
-.nav a{position:relative;padding:8px 0;font:500 .72rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .2s}
-.nav a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
+.nav a{position:relative;padding:14px 0;font:500 .95rem/1 var(--body);color:var(--muted);text-decoration:none;transition:color .2s}
+.nav a::after{content:"";position:absolute;left:0;right:0;bottom:7px;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:right;transition:transform .2s var(--ease)}
 .nav a:hover,.nav a.on{color:var(--ink)}
 .nav a:hover::after,.nav a.on::after{transform:scaleX(1);transform-origin:left}
-.lang,.menu-btn{display:inline-flex;align-items:center;background:none;border:1px solid var(--line-2);color:var(--dim);font:500 .7rem/1 var(--mono);letter-spacing:.08em;padding:8px 10px;cursor:pointer;transition:border-color .2s,color .2s}
+.lang,.menu-btn{display:inline-flex;align-items:center;min-height:44px;background:none;border:1px solid var(--line-2);color:var(--dim);font:500 .9rem/1 var(--body);padding:0 12px;cursor:pointer;transition:border-color .2s,color .2s}
 .lang{gap:4px}
 .lang:hover,.menu-btn:hover{border-color:var(--accent)}
 .lang [data-l]{transition:color .2s}
 .lang[data-lang="fr"] [data-l="fr"],.lang[data-lang="en"] [data-l="en"]{color:var(--accent)}
-.menu-btn{display:none;gap:10px;color:var(--ink);text-transform:uppercase;letter-spacing:.1em}
+.menu-btn{display:none;gap:10px;color:var(--ink)}
 .menu-lines{position:relative;width:16px;height:8px}
 .menu-lines::before,.menu-lines::after{content:"";position:absolute;left:0;right:0;height:1.5px;background:currentColor;transition:transform .3s var(--ease),top .3s var(--ease)}
 .menu-lines::before{top:0}
@@ -115,7 +118,7 @@ a{color:inherit}
 .menu-open .menu-lines::before{top:3.25px;transform:rotate(45deg)}
 .menu-open .menu-lines::after{top:3.25px;transform:rotate(-45deg)}
 .progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
-.progress span{display:block;height:100%;background:var(--accent);box-shadow:0 0 12px var(--accent);transform:scaleX(0);transform-origin:left}
+.progress span{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left}
 @media (max-width:860px){
   .nav{display:none}
   .menu-btn{display:inline-flex}
@@ -126,65 +129,44 @@ a{color:inherit}
 .menu ol{list-style:none;margin:0;padding:0}
 .menu li{overflow:hidden;border-bottom:1px solid var(--line)}
 .menu a{display:flex;align-items:baseline;gap:16px;padding:14px 0;text-decoration:none;font:800 clamp(2rem,9vw,3.4rem)/1 var(--display);text-transform:uppercase;letter-spacing:-.01em}
-.menu a .mi{font:500 .72rem var(--mono);color:var(--accent);letter-spacing:.1em}
-.menu-foot{margin:0;font:.8rem var(--mono);color:var(--muted)}
+.menu-foot{margin:0;font-size:.95rem;color:var(--muted)}
 
 /* ---- hero ---- */
 .hero{position:relative;padding-top:calc(var(--headh) + clamp(28px,6vh,72px));padding-bottom:clamp(40px,7vh,88px)}
 .hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(32px,5vw,64px);align-items:center}
 .hero-copy{container-type:inline-size}
 @media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
-.eyebrow{display:flex;align-items:center;gap:12px;margin:0 0 22px;font:500 .72rem/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
-.eyebrow .idx{color:var(--accent)}
-.eyebrow::after{content:"";flex:0 0 48px;height:1px;background:var(--line-2)}
 .hero-title{
-  margin:0;font-family:var(--display);font-weight:800;font-size:clamp(3rem,7.2vw,6.8rem);line-height:.86;
-  font-size:clamp(2.6rem,20cqi,6.8rem); /* « MOURAT. » ≈ 4,76 em : 20 % de la colonne garantit une seule ligne */
+  margin:0;font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,7.2vw,6rem);line-height:.88;
+  font-size:clamp(2.6rem,20cqi,6rem); /* « MOURAT. » ≈ 4,76 em : 20 % de la colonne garantit une seule ligne */
   letter-spacing:-.035em;text-transform:uppercase;font-variation-settings:"wdth" var(--wdth,100);
 }
-@media (max-width:600px){.eyebrow::after{display:none}}
-@media (max-width:440px){.brand > span:last-child{display:none}}
 .hero-title .line{display:block;overflow:hidden;white-space:nowrap;padding-bottom:.06em;margin-bottom:-.06em}
 .hero-title .word,.hero-title .ch{display:inline-block}
 .hero-title .dot{color:var(--accent)}
-.ticker{margin:28px 0 0;font:600 clamp(1.15rem,1.9vw,1.5rem)/1.25 var(--display);font-variation-settings:"wdth" 92}
-.ticker-pre{color:var(--muted);font-weight:500}
-.ticker-arr{color:var(--accent);margin-inline:.15em}
-.ticker-win{display:inline-block;vertical-align:top;height:1.25em;overflow:hidden;transition:width .6s var(--ease)}
-.ticker-list{display:block;width:max-content;transition:transform .6s var(--ease)}
-.ticker-list span{display:block;width:max-content;height:1.25em;white-space:nowrap;color:var(--accent)}
-.lead{margin:18px 0 0;max-width:54ch;color:var(--ink-2);font-size:1.02rem}
-.status{display:inline-flex;align-items:center;gap:12px;margin:24px 0 0;padding:10px 14px;border:1px solid var(--line-2);background:rgba(17,26,31,.72);font:500 .76rem/1.4 var(--mono)}
-.pulse{position:relative;flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent)}
-.pulse::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);animation:ping 2.2s var(--ease) infinite}
-@keyframes ping{from{transform:scale(1);opacity:.6}to{transform:scale(3.2);opacity:0}}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.school{margin:20px 0 0;color:var(--muted)}
+.pitch{margin:6px 0 0;max-width:24em;font:600 clamp(1.3rem,2.1vw,1.65rem)/1.25 var(--display);letter-spacing:-.01em}
+.ask{margin:20px 0 0;max-width:52ch;color:var(--accent-hi);font-weight:500}
+.lead{margin:32px 0 0;max-width:58ch;color:var(--ink-2)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 
 /* ---- boutons ---- */
 .btn{
-  position:relative;display:inline-flex;align-items:center;gap:12px;padding:14px 20px;isolation:isolate;overflow:hidden;
+  position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;
   border:1px solid var(--line-2);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;
-  font:500 .76rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;transition:color .3s,border-color .3s;
+  font:500 1rem/1.2 var(--body);transition:color .2s,background-color .2s,border-color .2s,transform .16s var(--ease);
 }
-.btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--ink);transform:scaleY(0);transform-origin:bottom;transition:transform .45s var(--ease)}
-.btn:hover{color:var(--bg);border-color:var(--ink)}
-.btn:hover::before{transform:scaleY(1)}
+.btn:active{transform:scale(.97)}
 .btn-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn-primary::before{background:var(--accent-hi)}
-.btn-primary:hover{color:var(--accent-ink);border-color:var(--accent-hi)}
-.btn .arr{display:inline-block;transition:transform .35s var(--ease)}
-.btn:hover .arr{transform:translateX(4px)}
-.btn:hover .arr.down{transform:translateY(3px)}
+@media (hover:hover) and (pointer:fine){
+  .btn:hover{border-color:var(--ink-2);background:var(--surface-2)}
+  .btn-primary:hover{border-color:var(--accent-hi);background:var(--accent-hi)}
+}
 .btn:disabled{opacity:.65;cursor:progress}
 
 /* ---- schéma de principe animé ---- */
 .plant{position:relative;padding:14px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(17,26,31,.92),rgba(10,15,18,.8))}
-.cm{position:absolute;width:12px;height:12px;border:0 solid var(--accent)}
-.cm.tl{top:-1px;left:-1px;border-top-width:2px;border-left-width:2px}
-.cm.tr{top:-1px;right:-1px;border-top-width:2px;border-right-width:2px}
-.cm.bl{bottom:-1px;left:-1px;border-bottom-width:2px;border-left-width:2px}
-.cm.br{bottom:-1px;right:-1px;border-bottom-width:2px;border-right-width:2px}
-.plant-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;padding:0 2px 10px;border-bottom:1px dashed var(--line-2);font:500 .64rem/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.plant-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;padding:0 2px 10px;border-bottom:1px dashed var(--line-2);font:400 .8rem/1.3 var(--mono);color:var(--dim)}
 .plant-svg{display:block;width:100%;height:auto;margin-block:8px 6px}
 .plant-svg .wire{fill:none;stroke:#4b6272;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .plant-svg .bus{stroke:#5d7686;stroke-width:3.2}
@@ -193,8 +175,9 @@ a{color:inherit}
 .plant-svg .thick{stroke-width:3.4}
 .plant-svg .encl{fill:none;stroke:#3f5462;stroke-width:1;stroke-dasharray:4 3}
 .plant-svg .node{fill:#a9bcc7}
-.plant-svg .lbl{font:500 10.5px var(--mono);letter-spacing:.1em;fill:var(--muted)}
-.plant-svg .tg{font:500 9px var(--mono);letter-spacing:.04em;fill:var(--dim)}
+.plant-svg .lbl{font:500 12px var(--mono);letter-spacing:.03em;fill:var(--muted)}
+.plant-svg .tg{font:500 11px var(--mono);fill:var(--dim)}
+@media (max-width:600px){.plant-svg .lbl{font-size:15px;letter-spacing:0}.plant-svg .tg{font-size:13px}}
 .plant-svg .strong{fill:var(--ink-2)}
 .plant-svg .mid{text-anchor:middle}
 .plant-svg .sun{opacity:var(--sun,1);transition:opacity .4s}
@@ -210,18 +193,18 @@ a{color:inherit}
 @keyframes spin{to{transform:rotate(360deg)}}
 .plant-ctrl{display:grid;gap:12px;padding-top:12px;border-top:1px dashed var(--line-2)}
 .irr{display:flex;align-items:center;gap:14px}
-.irr label{flex:none;font:500 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-input[type=range]{--pct:80%;flex:1;min-width:0;height:24px;margin:0;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}
+.irr label{flex:none;font-size:.95rem;color:var(--ink-2)}
+input[type=range]{--pct:80%;flex:1;min-width:0;height:44px;margin:0;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}
 input[type=range]::-webkit-slider-runnable-track{height:3px;background:linear-gradient(90deg,var(--accent) var(--pct),var(--line-2) var(--pct))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6.5px;border-radius:50%;background:var(--bg);border:2px solid var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6.5px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
 input[type=range]::-moz-range-track{height:3px;background:var(--line-2)}
 input[type=range]::-moz-range-progress{height:3px;background:var(--accent)}
 input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
 .readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0;background:var(--line);border:1px solid var(--line)}
 .readout div{min-width:0;padding:8px 10px;background:var(--bg-2)}
-.readout dt{font:500 .6rem/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.readout dd{margin:3px 0 0;font:500 .88rem/1.3 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
-.plant-note{margin:10px 0 0;font:.68rem/1.55 var(--mono);color:var(--dim)}
+.readout dt{font-size:.8rem;line-height:1.3;color:var(--muted)}
+.readout dd{margin:3px 0 0;font:500 .92rem/1.3 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.plant-note{margin:10px 0 0;font-size:.85rem;line-height:1.5;color:var(--muted)}
 @media (max-width:480px){.readout dd{font-size:.78rem}}
 
 /* ---- bandeau défilant ---- */
@@ -232,113 +215,104 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
   display:flex;align-items:center;white-space:nowrap;color:var(--ink);
   font:700 clamp(1.3rem,2.6vw,2.1rem)/1 var(--display);font-variation-settings:"wdth" 78;letter-spacing:.01em;text-transform:uppercase;
 }
-.marquee-group span:nth-child(even){color:transparent;-webkit-text-stroke:1px var(--muted)}
+.marquee-group span:nth-child(even){color:var(--dim)}
+@media (hover:hover){.marquee:hover .marquee-track{animation-play-state:paused}}
 .marquee-group span::after{content:"";flex:none;width:8px;height:8px;margin-inline:clamp(18px,3vw,36px);background:var(--accent);transform:rotate(45deg)}
 @keyframes marquee{to{transform:translateX(-50%)}}
 
 /* ---- sections ---- */
-.sec{padding-block:clamp(80px,11vw,150px)}
+.sec{padding-block:clamp(64px,8vw,112px)}
 section[id]{scroll-margin-top:calc(var(--headh) - 1px)}
-.sec-head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:end;gap:14px 20px;margin-bottom:clamp(36px,5vw,64px)}
-.sec-idx{align-self:start;padding-top:.5em;font:500 .78rem var(--mono);letter-spacing:.1em;color:var(--accent)}
-.sec-title{margin:0;font:800 clamp(2.2rem,6vw,4.6rem)/.92 var(--display);letter-spacing:-.03em;text-transform:uppercase;font-variation-settings:"wdth" var(--wdth,100)}
-.sec-ref{padding-bottom:.5em;text-align:right;font:500 .7rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.sec-line{grid-column:1/-1;height:1px;background:var(--line-2);transform-origin:left}
-@media (max-width:640px){
-  .sec-head{grid-template-columns:auto minmax(0,1fr)}
-  .sec-ref{grid-column:1/-1;padding:0;text-align:left}
-}
+.sec-title{margin:0 0 clamp(28px,4vw,48px);font:800 clamp(2.2rem,6vw,4.4rem)/.95 var(--display);letter-spacing:-.03em;text-transform:uppercase}
 
 /* ---- ce que je cherche ---- */
-.statement{margin:0;max-width:30em;font:500 clamp(1.4rem,2.9vw,2.3rem)/1.22 var(--display);font-variation-settings:"wdth" 94;letter-spacing:-.01em}
-.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:clamp(40px,6vw,72px) 0 0;border-top:1px solid var(--line-2);border-bottom:1px solid var(--line)}
-.fact{min-width:0;padding:22px 20px 24px 0;border-right:1px solid var(--line)}
-.fact + .fact{padding-left:20px}
-.fact:last-child{border-right:0}
-.fact dt{margin-bottom:12px;font:500 .68rem/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.fact dd{margin:0;font:800 clamp(2.2rem,4.4vw,3.6rem)/1 var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.fact dd small{display:block;margin-top:10px;font:500 .78rem/1.35 var(--mono);letter-spacing:.02em;color:var(--muted)}
-@media (max-width:820px){
-  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .fact:nth-child(2){border-right:0}
-  .fact:nth-child(3){padding-left:0}
-  .fact:nth-child(n+3){border-top:1px solid var(--line)}
-}
-.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,6vw,80px);margin-top:clamp(40px,6vw,72px)}
-@media (max-width:820px){.split{grid-template-columns:minmax(0,1fr)}}
+.statement{margin:0;max-width:22em;font:600 clamp(1.5rem,3vw,2.4rem)/1.18 var(--display);letter-spacing:-.015em}
+.seek{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,6vw,80px);margin-top:clamp(24px,3vw,40px)}
+.seek-text{display:grid;align-content:start;gap:1.1em}
+.facts{margin:clamp(12px,2vw,20px) 0 0;border-top:1px solid var(--line-2)}
+.fact{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.fact dt{color:var(--muted)}
+.fact dd{margin:0;font-weight:500}
+@media (max-width:820px){.seek{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:420px){.fact{grid-template-columns:104px minmax(0,1fr)}}
 .body-lg{margin:0;max-width:58ch;font-size:1.08rem;color:var(--ink-2)}
-.kicker{margin:0 0 8px;font:500 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.targets-title{margin:0 0 8px;font:700 1.25rem/1.25 var(--display)}
 .targets{list-style:none;margin:0;padding:0}
-.targets li{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);font-weight:500;transition:padding .35s var(--ease),color .2s}
-.targets li::after{content:"→";color:var(--dim);transition:color .2s,transform .35s var(--ease)}
-.targets li:hover{padding-left:10px;color:var(--accent)}
-.targets li:hover::after{color:var(--accent);transform:translateX(-4px)}
+.targets li{padding:13px 0;border-bottom:1px solid var(--line);font-weight:500}
 
 /* ---- compétences : bornier ---- */
-.bornier{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.bornier{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;border:1px solid var(--line-2);background:var(--line-2)}
 @media (max-width:1000px){.bornier{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){.bornier{grid-template-columns:minmax(0,1fr)}}
-.strip{min-width:0;border:1px solid var(--line);background:var(--surface)}
+.strip{min-width:0;background:var(--surface)}
 .strip-head{
-  display:flex;align-items:center;gap:10px;min-height:4.25rem;padding:12px 14px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:10px;min-height:4.25rem;padding:12px 14px;border-bottom:1px solid var(--line-2);
   background:repeating-linear-gradient(90deg,transparent 0 10px,rgba(255,255,255,.03) 10px 11px);
 }
-.strip-tag{font:500 .72rem var(--mono);color:var(--accent)}
-.strip h3{flex:1;margin:0;font:700 1.02rem/1.2 var(--display);letter-spacing:.02em;text-transform:uppercase}
-.strip-n{font:500 .66rem var(--mono);color:var(--dim)}
+@media (max-width:600px){.strip-head{min-height:3.25rem}}
+.strip-tag{font:500 .85rem var(--mono);color:var(--accent)}
+.strip h3{flex:1;margin:0;font:700 1.1rem/1.2 var(--display)}
 .terms{list-style:none;margin:0;padding:0}
-.terms li{display:grid;grid-template-columns:16px 26px minmax(0,1fr);align-items:center;gap:10px;padding:11px 14px;border-bottom:1px dashed var(--line);font-size:.95rem;transition:background-color .25s,box-shadow .25s}
+.terms li{display:grid;grid-template-columns:16px 26px minmax(0,1fr);align-items:center;gap:10px;padding:11px 14px;border-bottom:1px dashed var(--line);font-size:1rem;line-height:1.4}
 .terms li:last-child{border-bottom:0}
-.terms li:hover{background:var(--surface-2);box-shadow:inset 2px 0 0 var(--accent)}
-.screw{position:relative;width:14px;height:14px;border:1px solid var(--line-2);border-radius:50%;background:var(--bg-2);transition:transform .45s var(--ease),border-color .25s}
+.screw{position:relative;width:14px;height:14px;border:1px solid var(--line-2);border-radius:50%;background:var(--bg-2);transition:transform .25s var(--ease),border-color .2s}
 .screw::after{content:"";position:absolute;left:2px;right:2px;top:50%;height:1.5px;margin-top:-.75px;background:var(--dim);transform:rotate(45deg);transition:background-color .25s}
-.terms li:hover .screw{transform:rotate(90deg);border-color:var(--accent)}
-.terms li:hover .screw::after{background:var(--accent)}
-.tn{font:500 .7rem var(--mono);color:var(--dim);transition:color .25s}
-.terms li:hover .tn{color:var(--accent)}
+@media (hover:hover) and (pointer:fine){
+  .terms li:hover .screw{transform:rotate(90deg);border-color:var(--accent)}
+  .terms li:hover .screw::after{background:var(--accent)}
+}
+.tn{font:500 .82rem var(--mono);color:var(--dim)}
 
 /* ---- projets ---- */
 .projects{position:relative;padding-left:44px}
 .rail{position:absolute;left:8px;top:8px;bottom:0;width:2px;background:var(--line)}
 .rail-fill{position:absolute;inset:0;background:var(--accent);transform-origin:top}
-.rail-spark{display:none;position:absolute;left:50%;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--accent-hi);box-shadow:0 0 0 4px var(--accent-soft),0 0 22px 4px var(--accent)}
+.rail-spark{display:none;position:absolute;left:50%;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;will-change:transform;border-radius:50%;background:var(--accent-hi)}
 .motion .rail-spark{display:block}
 .project{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,64px);padding-block:clamp(40px,6vw,80px);border-top:1px solid var(--line)}
 .rail + .project{padding-top:8px;border-top:0}
-.p-group{display:flex;align-items:center;gap:14px;margin:0;padding-top:clamp(40px,6vw,80px);border-top:1px solid var(--line);font:500 .72rem/1.4 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-.p-group::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.p-group{margin:0;padding-top:clamp(40px,6vw,72px);border-top:1px solid var(--line-2);font:600 1.25rem/1.3 var(--display);color:var(--accent)}
 .rail + .p-group{padding-top:0;border-top:0}
 .p-group + .project{padding-top:clamp(24px,3vw,36px);border-top:0}
-.p-card{margin:0;border:1px solid var(--line);background:var(--surface)}
-.p-card div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:12px 14px;border-bottom:1px dashed var(--line)}
-.p-card div:last-child{border-bottom:0}
-.p-card dt{padding-top:3px;font:500 .66rem/1.5 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
-.p-card dd{margin:0;font-size:.94rem;color:var(--ink-2)}
+/* projet phare : titre et résumé côte à côte, figures en pleine largeur (légendes lisibles), étapes dessous */
+.feature{grid-template-columns:minmax(0,1fr);gap:clamp(28px,4vw,48px)}
+.feature .p-info{position:relative;top:auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:12px clamp(24px,5vw,64px)}
+.feature .p-info h4{margin:0;font-size:clamp(1.8rem,3.6vw,2.9rem);line-height:1.04}
+.feature .p-info > p{max-width:62ch}
+.feature .steps{grid-template-columns:repeat(6,minmax(0,1fr));gap:32px clamp(24px,3vw,40px);margin:0}
+.feature .steps li{grid-column:span 2;grid-template-columns:minmax(0,1fr);align-content:start;gap:4px}
+.feature .steps li:nth-child(n+4){grid-column:span 3}
+/* projets sans photo : par deux */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(32px,5vw,64px);border-top:1px solid var(--line)}
+.pair .project{grid-template-columns:minmax(0,1fr);align-content:start;gap:24px;border-top:0}
+.pair .p-info{position:relative;top:auto}
+@media (min-width:901px){.pair .project + .project .p-node{display:none}}
+@media (max-width:900px){
+  .feature .p-info,.feature .steps,.pair{grid-template-columns:minmax(0,1fr)}
+  .feature .steps li,.feature .steps li:nth-child(n+4){grid-column:auto}
+  .pair .project + .project{border-top:1px solid var(--line)}
+}
+.p-card{margin:0;border-top:1px solid var(--line-2)}
+.p-card div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.p-card dt{color:var(--muted)}
+.p-card dd{margin:0;color:var(--ink-2)}
 .p-info{position:sticky;top:calc(var(--headh) + 32px);align-self:start}
-.p-node{position:absolute;left:-41px;top:14px;width:12px;height:12px;border:2px solid var(--line-2);border-radius:50%;background:var(--bg);transition:background-color .4s,border-color .4s,box-shadow .4s}
-.project.live .p-node{border-color:var(--accent);background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft),0 0 18px var(--accent)}
-.p-meta{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
-.p-num{font:800 clamp(3.2rem,6vw,5rem)/.8 var(--display);letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1px var(--line-2);transition:-webkit-text-stroke-color .5s}
-.project.live .p-num{-webkit-text-stroke-color:var(--accent)}
-.tag{padding:4px 9px;border:1px solid var(--line-2);font:500 .66rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.p-info h3{margin:0 0 12px;font:700 clamp(1.5rem,2.6vw,2.1rem)/1.1 var(--display);letter-spacing:-.015em}
+.p-node{position:absolute;left:-41px;top:11px;width:12px;height:12px;border:2px solid var(--line-2);border-radius:50%;background:var(--bg);transition:background-color .3s,border-color .3s}
+.project.live .p-node{border-color:var(--accent);background:var(--accent)}
+.p-info h4{margin:0 0 12px;font:700 clamp(1.5rem,2.6vw,2.1rem)/1.1 var(--display);letter-spacing:-.015em}
 .p-info > p{margin:0;max-width:52ch;color:var(--ink-2)}
 .steps{list-style:none;display:grid;gap:16px;margin:24px 0 0;padding:0}
 .steps li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding-top:16px;border-top:1px dashed var(--line-2)}
-.step-n{padding-top:3px;font:500 .78rem var(--mono);color:var(--accent)}
-.steps h4{margin:0 0 4px;font:700 1.02rem/1.3 var(--display);font-variation-settings:"wdth" 96}
-.steps p{margin:0;font-size:.94rem;color:var(--muted)}
+.step-n{padding-top:2px;font:500 .88rem var(--mono);color:var(--accent)}
+.steps h5{margin:0 0 4px;font:700 1.1rem/1.3 var(--display)}
+.steps p{margin:0;max-width:65ch;color:var(--ink-2)}
 .p-media{display:flex;flex-direction:column;gap:14px;min-width:0}
 .row{display:flex;align-items:flex-start;gap:14px}
 .shot{flex:var(--r) 1 0%;min-width:0;margin:0}
 .zoom{position:relative;display:block;width:100%;padding:0;border:0;background:var(--surface);cursor:zoom-in;overflow:hidden}
-.zoom img{width:100%;transition:transform .8s var(--ease)}
-.zoom:hover img{transform:scale(1.04)}
-.zoom::before,.zoom::after{content:"";position:absolute;z-index:1;width:14px;height:14px;border:0 solid var(--accent);opacity:0;transition:opacity .3s,transform .3s var(--ease)}
-.zoom::before{top:8px;left:8px;border-top-width:2px;border-left-width:2px;transform:translate(6px,6px)}
-.zoom::after{right:8px;bottom:8px;border-right-width:2px;border-bottom-width:2px;transform:translate(-6px,-6px)}
-.zoom:hover::before,.zoom:hover::after,.zoom:focus-visible::before,.zoom:focus-visible::after{opacity:1;transform:none}
-.shot figcaption{padding-top:8px;font:.7rem/1.45 var(--mono);color:var(--muted)}
+.zoom img{width:100%;transition:transform .3s var(--ease)}
+@media (hover:hover) and (pointer:fine){.zoom:hover img{transform:scale(1.02)}}
+.shot figcaption{padding-top:8px;font-size:.88rem;line-height:1.45;color:var(--muted)}
 @media (max-width:900px){
   .project{grid-template-columns:minmax(0,1fr)}
   .p-info{position:relative;top:auto}
@@ -359,9 +333,9 @@ section[id]{scroll-margin-top:calc(var(--headh) - 1px)}
 .tl-fill{position:absolute;inset:0;background:var(--accent);transform-origin:top}
 .entry{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr);gap:24px;padding:24px 0;border-bottom:1px solid var(--line)}
 .entry::before{content:"";position:absolute;left:-41px;top:30px;width:12px;height:12px;border:2px solid var(--accent);border-radius:50%;background:var(--bg)}
-.when{padding-top:3px;font:500 .82rem var(--mono);color:var(--accent);font-variant-numeric:tabular-nums}
-.entry h3{margin:0 0 6px;font:700 clamp(1.1rem,1.8vw,1.35rem)/1.25 var(--display);font-variation-settings:"wdth" 96}
-.entry p{margin:0;color:var(--muted)}
+.when{padding-top:3px;font:500 .92rem var(--mono);color:var(--accent);font-variant-numeric:tabular-nums}
+.entry h3{margin:0 0 6px;font:700 clamp(1.1rem,1.8vw,1.35rem)/1.25 var(--display)}
+.entry p{margin:0;max-width:65ch;color:var(--ink-2)}
 @media (max-width:640px){
   .timeline{padding-left:30px}
   .tl-rail{left:4px}
@@ -372,16 +346,17 @@ section[id]{scroll-margin-top:calc(var(--headh) - 1px)}
 /* ---- contact ---- */
 .contact{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(32px,6vw,88px);align-items:start}
 @media (max-width:900px){.contact{grid-template-columns:minmax(0,1fr)}}
-.contact-big{margin:0;font:800 clamp(2rem,4.4vw,3.5rem)/.98 var(--display);letter-spacing:-.025em;text-transform:uppercase;font-variation-settings:"wdth" 90}
+.contact-big{margin:0;font:700 clamp(1.7rem,3.4vw,2.6rem)/1.05 var(--display);letter-spacing:-.025em}
 .contact-sub{margin:18px 0 0;max-width:44ch;color:var(--ink-2)}
 .channels{list-style:none;margin:32px 0 0;padding:0;border-top:1px solid var(--line)}
 .channel{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:16px 0;border-bottom:1px solid var(--line)}
-.channel .label{font:500 .68rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.channel .label{color:var(--muted)}
 .channel .val{font-weight:500;text-decoration:none;word-break:break-word}
 .channel a.val:hover,.channel .val a:hover{color:var(--accent)}
 .channel .val a{text-decoration:none}
-.channel .note{grid-column:2/-1;font:.74rem var(--mono);color:var(--muted)}
-.copy{background:none;border:1px solid var(--line-2);color:var(--muted);font:500 .66rem var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:6px 10px;cursor:pointer;transition:border-color .2s,color .2s}
+.channel .val .ico,.channel a.val .ico{display:inline-block;vertical-align:-.2em;margin-left:.15em}
+.channel .note{grid-column:2/-1;font-size:.9rem;color:var(--muted)}
+.copy{background:none;border:1px solid var(--line-2);color:var(--ink-2);min-height:36px;font:500 .9rem var(--body);padding:0 12px;cursor:pointer;transition:border-color .2s,color .2s}
 .copy:hover,.copy.ok{border-color:var(--accent);color:var(--accent)}
 @media (max-width:480px){
   .channel{grid-template-columns:minmax(0,1fr) auto}
@@ -392,24 +367,24 @@ section[id]{scroll-margin-top:calc(var(--headh) - 1px)}
 @media (max-width:560px){.form-grid{grid-template-columns:minmax(0,1fr)}}
 .field{min-width:0;margin:0;padding:0;border:0}
 .field.full{grid-column:1/-1}
-.field > label,.field legend{display:block;margin-bottom:8px;padding:0;font:500 .68rem/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.field > label,.field legend{display:block;margin-bottom:6px;padding:0;font:500 .95rem/1.3 var(--body);color:var(--ink-2)}
 .input{width:100%;padding:12px 14px;border:1px solid var(--line-2);border-radius:2px;background:var(--bg-2);color:var(--ink);font:400 1rem/1.4 var(--body);transition:border-color .2s,box-shadow .2s}
 .input:hover{border-color:#3d5261}
 .input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .input[aria-invalid="true"]{border-color:var(--danger)}
 textarea.input{min-height:150px;resize:vertical}
-.err{margin:6px 0 0;font-size:.82rem;color:var(--danger)}
+.err{margin:6px 0 0;font-size:.92rem;color:var(--danger)}
 .err:empty{display:none}
-.count{margin-top:6px;text-align:right;font:.68rem var(--mono);color:var(--dim)}
+.count{margin-top:6px;text-align:right;font:.82rem var(--mono);color:var(--dim)}
 .chip-row{display:flex;flex-wrap:wrap;gap:8px}
 .chip-row input{position:absolute;width:1px;height:1px;margin:0;opacity:0}
-.chip-row label{padding:9px 14px;border:1px solid var(--line-2);color:var(--ink-2);cursor:pointer;font:500 .74rem var(--mono);letter-spacing:.04em;transition:border-color .2s,background-color .2s,color .2s}
+.chip-row label{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line-2);color:var(--ink-2);cursor:pointer;font:500 .95rem var(--body);transition:border-color .2s,background-color .2s,color .2s}
 .chip-row label:hover{border-color:#3d5261}
 .chip-row input:checked + label{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
 .chip-row input:focus-visible + label{outline:2px solid var(--accent);outline-offset:2px}
 .hp{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
 .form-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:22px}
-.form-note{flex:1 1 240px;margin:0;font:.7rem/1.55 var(--mono);color:var(--dim)}
+.form-note{flex:1 1 240px;margin:0;font-size:.88rem;line-height:1.5;color:var(--muted)}
 .form-alert{margin:16px 0 0;padding:12px 14px;border:1px solid var(--danger);background:rgba(255,131,112,.08);font-size:.9rem}
 .form-alert a{color:var(--accent)}
 .sent{display:grid;justify-items:start;gap:12px;border-color:var(--accent)}
@@ -419,21 +394,14 @@ textarea.input{min-height:150px;resize:vertical}
 .sent.anim .sent-check circle{animation:draw .7s var(--ease) both}
 .sent.anim .sent-check path{animation:draw .5s .45s var(--ease) both}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.sent h3{margin:0;font:800 1.6rem/1.1 var(--display);text-transform:uppercase}
+.sent h3{margin:0;font:700 1.6rem/1.1 var(--display)}
 .sent p{margin:0;color:var(--muted)}
 
 /* ---- pied de page ---- */
-.foot{padding-block:clamp(48px,8vw,96px) 32px;border-top:1px solid var(--line);overflow:hidden}
-.wordmark{margin:0 0 clamp(28px,4vw,48px);font-size:clamp(2.4rem,9.4vw,8.6rem);line-height:.85;white-space:nowrap}
-.wordmark span{
-  --fill:100%;display:inline-block;
-  font-family:var(--display);font-weight:900;font-variation-settings:"wdth" 74;letter-spacing:-.03em;text-transform:uppercase;
-  color:transparent;-webkit-text-stroke:1px var(--line-2);
-  background:linear-gradient(90deg,var(--accent) var(--fill),transparent var(--fill));-webkit-background-clip:text;background-clip:text;
-}
-.foot-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;font:.72rem/1.5 var(--mono);color:var(--muted)}
+.foot{padding-block:28px;border-top:1px solid var(--line)}
+.foot-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;font-size:.92rem;color:var(--muted)}
 .foot-row p{margin:0}
-.foot-row a{color:var(--muted);text-decoration:none;transition:color .2s}
+.foot-row a{padding-block:10px;color:var(--ink-2);text-decoration:none;transition:color .2s}
 .foot-row a:hover{color:var(--accent)}
 
 /* ---- visionneuse ---- */
@@ -441,30 +409,31 @@ textarea.input{min-height:150px;resize:vertical}
 .lb[open]{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px}
 .lb::backdrop{background:transparent}
 .lb-top{display:flex;align-items:center;justify-content:space-between}
-.lb-count{font:500 .72rem var(--mono);letter-spacing:.1em;color:var(--muted)}
+.lb-count{font:500 .9rem var(--mono);color:var(--muted)}
 .lb-fig{display:grid;place-items:center;align-content:center;gap:14px;min-height:0;margin:0}
 .lb-fig img{width:auto;min-width:min(100%,760px);max-width:min(100%,1200px);max-height:calc(100dvh - 170px);object-fit:contain}
-.lb-fig figcaption{max-width:60ch;text-align:center;font:.76rem/1.5 var(--mono);color:var(--muted)}
-.lb-btn{background:rgba(10,15,18,.7);border:1px solid var(--line-2);color:var(--ink);cursor:pointer;font:500 .72rem var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:10px 14px;transition:border-color .2s,color .2s}
+.lb-fig figcaption{max-width:60ch;text-align:center;font-size:.95rem;line-height:1.5;color:var(--ink-2)}
+.lb-btn{background:rgba(10,15,18,.7);border:1px solid var(--line-2);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;font:500 .95rem var(--body);padding:0 14px;transition:border-color .2s,color .2s}
 .lb-btn:hover{border-color:var(--accent);color:var(--accent)}
-.lb-prev,.lb-next{position:absolute;top:50%;transform:translateY(-50%);font-size:1rem}
+.lb-prev,.lb-next{position:absolute;top:50%;padding:0;transform:translateY(-50%)}
 .lb-prev{left:clamp(8px,2vw,24px)}
 .lb-next{right:clamp(8px,2vw,24px)}
 
 /* ---- états d'entrée (seulement si GSAP est actif) ---- */
-.motion .hero .eyebrow,.motion .hero-title,.motion .hero [data-intro],.motion .plant,.motion .marquee{opacity:0}
+.motion .hero-title,.motion .hero [data-intro],.motion .plant{opacity:0}
 .motion .plant .wire{stroke-dasharray:1;stroke-dashoffset:1}
-.motion .wordmark span{--fill:0%}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  /* on coupe les déplacements, on garde les changements de couleur qui signalent un état */
+  .marquee-track,.plant-svg .sun-rays,.sent.anim .sent-check circle,.sent.anim .sent-check path{animation:none}
+  .btn:active,.zoom:hover img,.terms li:hover .screw{transform:none}
 }
 
 /* ---- impression ---- */
 @media print{
   :root{--bg:#fff;--bg-2:#fff;--surface:#fff;--ink:#000;--ink-2:#222;--muted:#333;--dim:#555;--line:#ccc;--line-2:#bbb;--accent:#a85500}
-  .topbar,.bg,.marquee,.plant,.menu,.lb,.form,.sent,.copy,.cta,.skip,.wordmark,.rail,.tl-rail,.p-node{display:none!important}
+  .topbar,.bg,.marquee,.plant,.menu,.lb,.form,.sent,.copy,.cta,.skip,.rail,.tl-rail,.p-node{display:none!important}
   .sec{padding-block:20px}
   .hero{padding-top:0}
   .hero-grid{display:block}
@@ -477,11 +446,18 @@ textarea.input{min-height:150px;resize:vertical}
 </head>
 <body>
 <a class="skip" href="#contenu" data-en="Skip to content">Aller au contenu</a>
-<div class="bg" aria-hidden="true"><div class="bg-grid"></div><div class="bg-glow"></div></div>
+<div class="bg" aria-hidden="true"><div class="bg-grid"></div></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M8 16 17 7M9.5 7H17v7.5"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
 
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="#profil"><span class="brand-mark" aria-hidden="true">NM</span><span>Nathan Mourat</span></a>
+    <a class="brand" href="#profil">Nathan Mourat</a>
     <nav class="nav" aria-label="Navigation principale" data-en-label="Main navigation">
       <a href="#profil" data-en="Profile">Profil</a>
       <a href="#competences" data-en="Skills">Compétences</a>
@@ -498,11 +474,11 @@ textarea.input{min-height:150px;resize:vertical}
 <div class="menu" id="menu" hidden>
   <nav aria-label="Menu" data-en-label="Menu">
     <ol>
-      <li><a href="#profil"><span class="mi">01</span><span data-en="Profile">Profil</span></a></li>
-      <li><a href="#competences"><span class="mi">02</span><span data-en="Skills">Compétences</span></a></li>
-      <li><a href="#projets"><span class="mi">03</span><span data-en="Projects">Projets</span></a></li>
-      <li><a href="#parcours"><span class="mi">04</span><span data-en="Background">Parcours</span></a></li>
-      <li><a href="#contact"><span class="mi">05</span><span data-en="Contact">Contact</span></a></li>
+      <li><a href="#profil"><span data-en="Profile">Profil</span></a></li>
+      <li><a href="#competences"><span data-en="Skills">Compétences</span></a></li>
+      <li><a href="#projets"><span data-en="Projects">Projets</span></a></li>
+      <li><a href="#parcours"><span data-en="Background">Parcours</span></a></li>
+      <li><a href="#contact"><span data-en="Contact">Contact</span></a></li>
     </ol>
   </nav>
   <p class="menu-foot">nathanmourat6@gmail.com · Saint-Denis, La Réunion</p>
@@ -512,33 +488,29 @@ textarea.input{min-height:150px;resize:vertical}
 
 <section class="hero" id="profil">
   <div class="wrap">
-    <p class="eyebrow"><span class="idx">00</span><span data-en="Master 1 Energy — University of La Réunion">Master 1 Énergie — Université de La Réunion</span></p>
     <div class="hero-grid">
       <div class="hero-copy">
         <h1 class="hero-title" aria-label="Nathan Mourat">
           <span class="line" aria-hidden="true"><span class="word">Nathan</span></span>
           <span class="line" aria-hidden="true"><span class="word">Mourat</span><span class="word dot">.</span></span>
         </h1>
-        <p class="ticker" data-intro>
-          <span class="sr-only" data-en="From the control cabinet to photovoltaics, DC networks and storage.">De l'armoire électrique au photovoltaïque, aux réseaux DC et au stockage.</span>
-          <span aria-hidden="true"><span class="ticker-pre" data-en="From the control cabinet">De l'armoire électrique</span><span class="ticker-arr">→</span><span class="ticker-win"><span class="ticker-list"><span data-en="to photovoltaics">au photovoltaïque</span><span data-en="to DC networks">aux réseaux DC</span><span data-en="to storage">au stockage</span></span></span></span>
-        </p>
+        <p class="school" data-intro data-en="Master 1 Energy, University of La Réunion">Master 1 Énergie, Université de La Réunion</p>
+        <p class="pitch" data-intro data-en="From the control cabinet to photovoltaics, DC networks and storage.">De l'armoire électrique au photovoltaïque, aux réseaux DC et au stockage.</p>
+        <p class="ask" data-intro data-en="Looking for an energy internship — photovoltaics, grids, automation · 11 to 18 weeks between 1 April and 31 July 2027">Recherche un stage en énergie — photovoltaïque, réseaux, automatisme · 11 à 18 semaines entre le 1er avril et le 31 juillet 2027</p>
+        <div class="cta" data-intro>
+          <a class="btn btn-primary" href="#projets" data-en="See projects">Voir les projets</a>
+          <a class="btn" href="#contact" data-en="Get in touch">Me contacter</a>
+          <a class="btn" href="CV_Nathan_Mourat_FR.pdf" data-en-href="CV_Nathan_Mourat_EN.pdf" download><span data-en="Download my CV">Télécharger mon CV</span><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></a>
+        </div>
         <p class="lead" data-intro data-en="After a BUT GEII degree majoring in Automation and Industrial Computing at IUT de Nantes, I am now in the first year of an Energy master's in Saint-Denis, La Réunion. I come from the control cabinet: schematics, wiring, PLCs, drives and HMIs. I am now moving towards solar, direct-current networks and storage.">
           Après un BUT GEII spécialité Automatisme et informatique industrielle à l'IUT de Nantes,
           je poursuis en Master 1 Énergie à Saint-Denis de La Réunion. Je viens de l'armoire électrique :
           schéma, câblage, automate, variateur, IHM. Je m'oriente aujourd'hui vers le solaire,
           les réseaux en courant continu et le stockage.
         </p>
-        <p class="status" data-intro><span class="pulse" aria-hidden="true"></span><span data-en="Looking for an energy internship — photovoltaics, grids, automation · 11 to 18 weeks between 1 April and 31 July 2027">Recherche un stage en énergie — photovoltaïque, réseaux, automatisme · 11 à 18 semaines entre le 1er avril et le 31 juillet 2027</span></p>
-        <div class="cta" data-intro>
-          <a class="btn btn-primary magnetic" href="#projets"><span data-en="See projects">Voir les projets</span><span class="arr down" aria-hidden="true">↓</span></a>
-          <a class="btn magnetic" href="#contact"><span data-en="Get in touch">Me contacter</span><span class="arr" aria-hidden="true">→</span></a>
-          <a class="btn magnetic" href="CV_Nathan_Mourat_FR.pdf" data-en-href="CV_Nathan_Mourat_EN.pdf" download><span data-en="Download my CV">Télécharger mon CV</span><span class="arr down" aria-hidden="true">↓</span></a>
-        </div>
       </div>
 
       <div class="plant" role="group" aria-label="Démonstration interactive : installation photovoltaïque avec stockage" data-en-label="Interactive demo: photovoltaic installation with storage">
-        <span class="cm tl" aria-hidden="true"></span><span class="cm tr" aria-hidden="true"></span><span class="cm bl" aria-hidden="true"></span><span class="cm br" aria-hidden="true"></span>
         <div class="plant-head" aria-hidden="true"><span data-en="Folio 01 — Principle diagram">Folio 01 — Schéma de principe</span><span data-en="PV + storage · rev. 2027">PV + stockage · rév. 2027</span></div>
         <svg id="plantSvg" class="plant-svg" viewBox="0 0 520 400" role="img" aria-labelledby="plantTitle" focusable="false">
           <title id="plantTitle" data-en="Animated principle diagram: PV string, DC box, DC bus, inverter, battery storage and grid">Schéma de principe animé : chaîne photovoltaïque, coffret DC, bus continu, onduleur, stockage par batterie et réseau</title>
@@ -670,36 +642,32 @@ textarea.input{min-height:150px;resize:vertical}
 
 <section class="sec" id="recherche">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="sec-idx">01</span>
-      <h2 class="sec-title" data-en="What I am looking for">Ce que je cherche</h2>
-      <span class="sec-ref" data-en="Master's internship · 2027">Stage M1 · 2027</span>
-      <span class="sec-line" aria-hidden="true"></span>
-    </div>
+    <h2 class="sec-title" data-en="What I am looking for">Ce que je cherche</h2>
 
-    <p class="statement" data-en="An internship of 11 to 18 weeks, between 1 April and 31 July 2027. In photovoltaics: sizing and simulation of installations, production monitoring and performance analysis, direct-current architectures, PV–storage coupling, power quality and protection. I am also looking at automation and instrumentation applied to energy, consumption monitoring and IIoT, and grid operators.">
-      Un stage de 11 à 18 semaines, entre le 1er avril et le 31 juillet 2027.
-      Côté photovoltaïque : dimensionnement et simulation d'installations, suivi de production et analyse
-      de performance, architectures en courant continu, couplage PV–stockage, qualité et protection des réseaux.
-      Je cherche aussi en automatisme et instrumentation appliqués à l'énergie, en suivi de consommation
-      et IIoT, et chez les gestionnaires de réseau.
-    </p>
+    <p class="statement" data-en="An internship of 11 to 18 weeks, between 1 April and 31 July 2027.">Un stage de 11 à 18 semaines, entre le 1er avril et le 31 juillet 2027.</p>
 
-    <dl class="facts" data-reveal>
-      <div class="fact"><dt data-en="In industry">En entreprise</dt><dd><span data-count="24">24</span><small data-en="weeks of internships">semaines de stage</small></dd></div>
-      <div class="fact"><dt data-en="Target internship">Stage visé</dt><dd><span>11–18</span><small data-en="weeks">semaines</small></dd></div>
-      <div class="fact"><dt data-en="Period">Période</dt><dd><span>2027</span><small data-en="1 April → 31 July">1er avril → 31 juillet</small></dd></div>
-      <div class="fact"><dt data-en="Mobility">Mobilité</dt><dd><span data-count="3">3</span><small data-en="Réunion · Europe · Switzerland">Réunion · Europe · Suisse</small></dd></div>
-    </dl>
-
-    <div class="split">
-      <p class="body-lg" data-reveal data-en="Automation remains my foundation: I can read and produce a wiring diagram, wire a cabinet, program a PLC and instrument a test bench. That is what I bring to a solar project, from prototype to commissioning.">
-        L'automatisme reste mon point d'appui : je sais lire et produire un schéma, câbler une armoire,
-        programmer un automate et instrumenter un banc d'essai. C'est ce que j'apporte sur un projet solaire,
-        du prototype à la mise en service.
-      </p>
-      <div data-reveal>
-        <h3 class="kicker" data-en="Target organisations">Terrains visés</h3>
+    <div class="seek">
+      <div class="seek-text">
+        <p class="body-lg" data-en="In photovoltaics: sizing and simulation of installations, production monitoring and performance analysis, direct-current architectures, PV–storage coupling, power quality and protection. I am also looking at automation and instrumentation applied to energy, consumption monitoring and IIoT, and grid operators.">
+          Côté photovoltaïque : dimensionnement et simulation d'installations, suivi de production et analyse
+          de performance, architectures en courant continu, couplage PV–stockage, qualité et protection des réseaux.
+          Je cherche aussi en automatisme et instrumentation appliqués à l'énergie, en suivi de consommation
+          et IIoT, et chez les gestionnaires de réseau.
+        </p>
+        <p class="body-lg" data-en="Automation remains my foundation: I can read and produce a wiring diagram, wire a cabinet, program a PLC and instrument a test bench. That is what I bring to a solar project, from prototype to commissioning.">
+          L'automatisme reste mon point d'appui : je sais lire et produire un schéma, câbler une armoire,
+          programmer un automate et instrumenter un banc d'essai. C'est ce que j'apporte sur un projet solaire,
+          du prototype à la mise en service.
+        </p>
+        <dl class="facts">
+          <div class="fact"><dt data-en="In industry">En entreprise</dt><dd data-en="24 weeks of internships">24 semaines de stage</dd></div>
+          <div class="fact"><dt data-en="Target internship">Stage visé</dt><dd data-en="11–18 weeks">11–18 semaines</dd></div>
+          <div class="fact"><dt data-en="Period">Période</dt><dd data-en="1 April to 31 July 2027">1er avril au 31 juillet 2027</dd></div>
+          <div class="fact"><dt data-en="Mobility">Mobilité</dt><dd data-en="Réunion, Europe, Switzerland">Réunion, Europe, Suisse</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h3 class="targets-title" data-en="Target organisations">Terrains visés</h3>
         <ul class="targets">
           <li data-en="Engineering consultancies and PV installers">Bureaux d'études et installateurs PV</li>
           <li data-en="Solar asset producers and operators">Producteurs et exploitants d'actifs solaires</li>
@@ -715,15 +683,10 @@ textarea.input{min-height:150px;resize:vertical}
 
 <section class="sec" id="competences">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="sec-idx">02</span>
-      <h2 class="sec-title" data-en="Skills">Compétences</h2>
-      <span class="sec-ref" data-en="Techniques and tools">Techniques et outils</span>
-      <span class="sec-line" aria-hidden="true"></span>
-    </div>
+    <h2 class="sec-title" data-en="Skills">Compétences</h2>
     <div class="bornier">
-      <div class="strip" data-reveal>
-        <div class="strip-head"><span class="strip-tag" aria-hidden="true">-X1</span><h3 data-en="Automation">Automatisme</h3><span class="strip-n" aria-hidden="true">05</span></div>
+      <div class="strip">
+        <div class="strip-head"><span class="strip-tag" aria-hidden="true">-X1</span><h3 data-en="Automation">Automatisme</h3></div>
         <ul class="terms">
           <li><span class="screw" aria-hidden="true"></span><span class="tn" aria-hidden="true">01</span><span>GRAFCET, Ladder, FBD, ST</span></li>
           <li><span class="screw" aria-hidden="true"></span><span class="tn" aria-hidden="true">02</span><span data-en="Programmable logic controllers">Automates programmables</span></li>
@@ -732,8 +695,8 @@ textarea.input{min-height:150px;resize:vertical}
           <li><span class="screw" aria-hidden="true"></span><span class="tn" aria-hidden="true">05</span><span>Omron Sysmac Studio</span></li>
         </ul>
       </div>
-      <div class="strip" data-reveal>
-        <div class="strip-head"><span class="strip-tag" aria-hidden="true">-X2</span><h3 data-en="Electrical engineering">Électrotechnique</h3><span class="strip-n" aria-hidden="true">04</span></div>
+      <div class="strip">
+        <div class="strip-head"><span class="strip-tag" aria-hidden="true">-X2</span><h3 data-en="Electrical engineering">Électrotechnique</h3></div>
         <ul class="terms">
           <li><span class="screw" aria-hidden="true"></span><span class="tn" aria-hidden="true">01</span><span data-en="Power and control wiring diagrams">Schémas de puissance et de commande</span></li>
           <li><span class="screw" aria-hidden="true"></span><span class="tn" aria-hidden="true">02</span><span data-en="Cabinet wiring and conductor marking">Câblage d'armoire et repérage</span></li>
@@ -741,8 +704,8 @@ textarea.input{min-height:150px;resize:vertical}
           <li><span class="screw" aria-hidden="true"></span><span class="tn" aria-hidden="true">04</span><span data-en="Sensors and measurement chains">Capteurs et chaînes de mesure</span></li>
         </ul>
       </div>
-      <div class="strip" data-reveal>
-        <div class="strip-head"><span class="strip-tag" aria-hidden="true">-X3</span><h3 data-en="Design and analysis">Conception et calcul</h3><span class="strip-n" aria-hidden="true">06</span></div>
+      <div class="strip">
+        <div class="strip-head"><span class="strip-tag" aria-hidden="true">-X3</span><h3 data-en="Design and analysis">Conception et calcul</h3></div>
         <ul class="terms">
           <li><span class="screw" aria-hidden="true"></span><span class="tn" aria-hidden="true">01</span><span>SEE Electrical, XRelais</span></li>
           <li><span class="screw" aria-hidden="true"></span><span class="tn" aria-hidden="true">02</span><span data-en="Scientific Python: numerical methods, notebooks">Python scientifique : méthodes numériques, notebooks</span></li>
@@ -752,8 +715,8 @@ textarea.input{min-height:150px;resize:vertical}
           <li><span class="screw" aria-hidden="true"></span><span class="tn" aria-hidden="true">06</span><span data-en="Energy balances">Bilans énergétiques</span></li>
         </ul>
       </div>
-      <div class="strip" data-reveal>
-        <div class="strip-head"><span class="strip-tag" aria-hidden="true">-X4</span><h3 data-en="Languages">Langues</h3><span class="strip-n" aria-hidden="true">02</span></div>
+      <div class="strip">
+        <div class="strip-head"><span class="strip-tag" aria-hidden="true">-X4</span><h3 data-en="Languages">Langues</h3></div>
         <ul class="terms">
           <li><span class="screw" aria-hidden="true"></span><span class="tn" aria-hidden="true">01</span><span data-en="French — native">Français — langue maternelle</span></li>
           <li><span class="screw" aria-hidden="true"></span><span class="tn" aria-hidden="true">02</span><span data-en="English — C1 (university assessment)">Anglais — C1 (évaluation universitaire)</span></li>
@@ -765,23 +728,17 @@ textarea.input{min-height:150px;resize:vertical}
 
 <section class="sec" id="projets">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="sec-idx">03</span>
-      <h2 class="sec-title" data-en="Projects">Projets</h2>
-      <span class="sec-ref" data-en="Energy master's · BUT GEII">Master Énergie · BUT GEII</span>
-      <span class="sec-line" aria-hidden="true"></span>
-    </div>
+    <h2 class="sec-title" data-en="Projects">Projets</h2>
 
     <div class="projects">
       <div class="rail" aria-hidden="true"><span class="rail-fill"></span><span class="rail-spark"></span></div>
 
-      <p class="p-group" data-en="Energy master's · 2026—2027">Master Énergie · 2026—2027</p>
+      <h3 class="p-group" data-en="Energy master's · 2026–2027">Master Énergie · 2026–2027</h3>
 
-      <article class="project">
+      <article class="project feature">
         <div class="p-info">
           <span class="p-node" aria-hidden="true"></span>
-          <div class="p-meta"><span class="p-num" aria-hidden="true">P1</span><span class="tag" data-en="Simulate">Simuler</span></div>
-          <h3 data-en="Modelling and optimisation of a bioreactor">Modélisation et optimisation d'un bioréacteur</h3>
+          <h4 data-en="Modelling and optimisation of a bioreactor">Modélisation et optimisation d'un bioréacteur</h4>
           <p data-en="Master 1 report submitted on 1 November 2026. When a stirred bioreactor is scaled up, mixing becomes less efficient and gradients of dissolved oxygen and temperature appear, which reduces productivity. The question: how does the change of scale alter the flow and the mass and heat transfers, from a 100 L pilot to a 10 m³ vessel? With no chemistry or biology background since secondary school, I treated the subject as a fluid mechanics and engineering problem: the biomass only comes in through the oxygen it consumes and the heat it releases.">
             Rapport de Master 1 rendu le 1er novembre 2026. Quand on agrandit un bioréacteur agité, le mélange
             devient moins efficace et des gradients d'oxygène dissous et de température apparaissent, ce qui
@@ -791,13 +748,6 @@ textarea.input{min-height:150px;resize:vertical}
             fluides et d'ingénierie : la biomasse n'y intervient que par l'oxygène qu'elle consomme et la
             chaleur qu'elle dégage.
           </p>
-          <ol class="steps">
-            <li><span class="step-n" aria-hidden="true">01</span><div><h4 data-en="Orders of magnitude">Ordres de grandeur</h4><p data-en="Dimensional analysis and literature correlations (Reynolds number, power number, power per unit volume, mixing time, kLa), then overall oxygen and heat balances at three geometrically similar scales: 1 L, 100 L and 10 m³.">Analyse dimensionnelle et corrélations de la littérature (nombre de Reynolds, nombre de puissance, puissance volumique, temps de mélange, kLa), puis bilans globaux d'oxygène et de chaleur à trois échelles géométriquement semblables : 1 L, 100 L et 10 m³.</p></div></li>
-            <li><span class="step-n" aria-hidden="true">02</span><div><h4 data-en="CFD simulation">Simulation CFD</h4><p data-en="Open-source workflow, OpenFOAM v2506 driven by Python scripts: 316,797-cell mesh (blockMesh, snappyHexMesh), mean turbulent flow with RANS k-ε and a multiple reference frame (MRF), then transport of a tracer and of heat.">Chaîne de calcul libre, OpenFOAM v2506 piloté par des scripts Python : maillage de 316 797 mailles (blockMesh, snappyHexMesh), écoulement turbulent moyen en RANS k-ε avec référentiel tournant multiple (MRF), puis transport d'un traceur et de la chaleur.</p></div></li>
-            <li><span class="step-n" aria-hidden="true">03</span><div><h4 data-en="Validation and limits">Validation et limites</h4><p data-en="On a standard tank with a single Rushton turbine, three meshes: power number of 5.60 against 5.5 in the literature. The simulated mixing time there is 1.66 times longer than the reference correlation: this bias is measured, then corrected. The steady-state calculation allows two flow regimes for the pilot, 21% apart in power, and the gas phase is not simulated.">Sur une cuve standard à une turbine de Rushton, trois maillages : nombre de puissance de 5,60 pour 5,5 dans la littérature. Le temps de mélange simulé y est 1,66 fois plus long que la corrélation de référence : ce biais est mesuré, puis corrigé. Le calcul stationnaire admet deux régimes d'écoulement pour le pilote, avec 21 % d'écart sur la puissance, et la phase gazeuse n'est pas simulée.</p></div></li>
-            <li><span class="step-n" aria-hidden="true">04</span><div><h4 data-en="Results">Résultats</h4><p data-en="Scale-up under two criteria, constant power per unit volume and constant tip speed. The power number (≈ 11.7 for three turbines) and the number of revolutions needed for mixing (≈ 33) do not depend on scale. Once corrected for the bias, the mixing time rises from 2.4 s for the pilot to 6.5 s at 10 m³ at constant power per unit volume, the same order as the dissolved-oxygen consumption time (7.6 s): oxygen gradients are expected. The heat flux to be removed through the jacket is multiplied by 4.6, while the temperature stays uniform in the vessel.">Extrapolation selon deux critères, puissance volumique constante et vitesse en bout de pale constante. Le nombre de puissance (≈ 11,7 pour trois turbines) et le nombre de tours nécessaire au mélange (≈ 33) ne dépendent pas de l'échelle. Corrigé du biais, le temps de mélange passe de 2,4 s pour le pilote à 6,5 s à 10 m³ à puissance volumique constante, du même ordre que le temps de consommation de l'oxygène dissous (7,6 s) : des gradients d'oxygène sont attendus. Le flux de chaleur à évacuer par la double enveloppe est multiplié par 4,6, alors que la température reste homogène dans la cuve.</p></div></li>
-            <li><span class="step-n" aria-hidden="true">05</span><div><h4 data-en="Link with energy">Lien avec l'énergie</h4><p data-en="Stirring power is both the scale-up criterion and an item of consumption: 702 W for the pilot, 70 kW at 10 m³ at constant power per unit volume. It is entirely dissipated as heat, to be removed on top of the heat released by the culture.">La puissance d'agitation est à la fois le critère d'extrapolation et un poste de consommation : 702 W pour le pilote, 70 kW à 10 m³ à puissance volumique constante. Elle est entièrement dissipée en chaleur, à évacuer en plus de la chaleur dégagée par la culture.</p></div></li>
-          </ol>
         </div>
         <div class="p-media">
           <div class="row">
@@ -805,18 +755,23 @@ textarea.input{min-height:150px;resize:vertical}
           </div>
           <div class="row">
             <figure class="shot" style="--r:1.364"><button type="button" class="zoom"><img src="bioreacteur_maillage.jpg" alt="Maillage hexaédrique du pilote : coupe verticale montrant le raffinement autour des trois turbines, et coupe horizontale avec les six pales, l'arbre et les quatre chicanes en rouge" data-en-alt="Hexahedral mesh of the pilot: vertical section showing the refinement around the three turbines, and horizontal section with the six blades, the shaft and the four baffles in red" loading="lazy" decoding="async" width="1500" height="1100"></button><figcaption data-en="Pilot mesh, 316,797 cells — vertical section through the blades and horizontal section at the middle turbine">Maillage du pilote, 316 797 mailles — coupe verticale par les pales et coupe horizontale au niveau de la turbine médiane</figcaption></figure>
-          </div>
-          <div class="row">
             <figure class="shot" style="--r:3.053"><button type="button" class="zoom"><img src="bioreacteur_echelles.jpg" alt="Trois diagrammes en barres comparant le laboratoire 1 L, le pilote 100 L et la cuve de 10 m³ selon les deux critères : vitesse de rotation de 1 391 à 108 tr/min et puissance volumique, temps de mélange corrigé de 0,9 à 11,2 s face au temps de consommation de l'oxygène de 7,6 s, flux thermique de 0,4 à 8,9 kW/m²" data-en-alt="Three bar charts comparing the 1 L laboratory vessel, the 100 L pilot and the 10 m³ vessel under both criteria: rotation speed from 1,391 to 108 rpm and power per unit volume, corrected mixing time from 0.9 to 11.2 s against the 7.6 s oxygen consumption time, heat flux from 0.4 to 8.9 kW/m²" loading="lazy" decoding="async" width="1600" height="524"></button><figcaption data-en="Effect of scale and of the scale-up criterion — speed and power per unit volume, mixing time, heat flux to be removed">Effet de l'échelle et du critère d'extrapolation — vitesse et puissance volumique, temps de mélange, flux thermique à évacuer</figcaption></figure>
           </div>
         </div>
+        <ol class="steps">
+          <li><span class="step-n" aria-hidden="true">01</span><div><h5 data-en="Orders of magnitude">Ordres de grandeur</h5><p data-en="Dimensional analysis and literature correlations (Reynolds number, power number, power per unit volume, mixing time, kLa), then overall oxygen and heat balances at three geometrically similar scales: 1 L, 100 L and 10 m³.">Analyse dimensionnelle et corrélations de la littérature (nombre de Reynolds, nombre de puissance, puissance volumique, temps de mélange, kLa), puis bilans globaux d'oxygène et de chaleur à trois échelles géométriquement semblables : 1 L, 100 L et 10 m³.</p></div></li>
+          <li><span class="step-n" aria-hidden="true">02</span><div><h5 data-en="CFD simulation">Simulation CFD</h5><p data-en="Open-source workflow, OpenFOAM v2506 driven by Python scripts: 316,797-cell mesh (blockMesh, snappyHexMesh), mean turbulent flow with RANS k-ε and a multiple reference frame (MRF), then transport of a tracer and of heat.">Chaîne de calcul libre, OpenFOAM v2506 piloté par des scripts Python : maillage de 316 797 mailles (blockMesh, snappyHexMesh), écoulement turbulent moyen en RANS k-ε avec référentiel tournant multiple (MRF), puis transport d'un traceur et de la chaleur.</p></div></li>
+          <li><span class="step-n" aria-hidden="true">03</span><div><h5 data-en="Validation and limits">Validation et limites</h5><p data-en="On a standard tank with a single Rushton turbine, three meshes: power number of 5.60 against 5.5 in the literature. The simulated mixing time there is 1.66 times longer than the reference correlation: this bias is measured, then corrected. The steady-state calculation allows two flow regimes for the pilot, 21% apart in power, and the gas phase is not simulated.">Sur une cuve standard à une turbine de Rushton, trois maillages : nombre de puissance de 5,60 pour 5,5 dans la littérature. Le temps de mélange simulé y est 1,66 fois plus long que la corrélation de référence : ce biais est mesuré, puis corrigé. Le calcul stationnaire admet deux régimes d'écoulement pour le pilote, avec 21 % d'écart sur la puissance, et la phase gazeuse n'est pas simulée.</p></div></li>
+          <li><span class="step-n" aria-hidden="true">04</span><div><h5 data-en="Results">Résultats</h5><p data-en="Scale-up under two criteria, constant power per unit volume and constant tip speed. The power number (≈ 11.7 for three turbines) and the number of revolutions needed for mixing (≈ 33) do not depend on scale. Once corrected for the bias, the mixing time rises from 2.4 s for the pilot to 6.5 s at 10 m³ at constant power per unit volume, the same order as the dissolved-oxygen consumption time (7.6 s): oxygen gradients are expected. The heat flux to be removed through the jacket is multiplied by 4.6, while the temperature stays uniform in the vessel.">Extrapolation selon deux critères, puissance volumique constante et vitesse en bout de pale constante. Le nombre de puissance (≈ 11,7 pour trois turbines) et le nombre de tours nécessaire au mélange (≈ 33) ne dépendent pas de l'échelle. Corrigé du biais, le temps de mélange passe de 2,4 s pour le pilote à 6,5 s à 10 m³ à puissance volumique constante, du même ordre que le temps de consommation de l'oxygène dissous (7,6 s) : des gradients d'oxygène sont attendus. Le flux de chaleur à évacuer par la double enveloppe est multiplié par 4,6, alors que la température reste homogène dans la cuve.</p></div></li>
+          <li><span class="step-n" aria-hidden="true">05</span><div><h5 data-en="Link with energy">Lien avec l'énergie</h5><p data-en="Stirring power is both the scale-up criterion and an item of consumption: 702 W for the pilot, 70 kW at 10 m³ at constant power per unit volume. It is entirely dissipated as heat, to be removed on top of the heat released by the culture.">La puissance d'agitation est à la fois le critère d'extrapolation et un poste de consommation : 702 W pour le pilote, 70 kW à 10 m³ à puissance volumique constante. Elle est entièrement dissipée en chaleur, à évacuer en plus de la chaleur dégagée par la culture.</p></div></li>
+        </ol>
       </article>
 
+      <div class="pair">
       <article class="project">
         <div class="p-info">
           <span class="p-node" aria-hidden="true"></span>
-          <div class="p-meta"><span class="p-num" aria-hidden="true">P2</span><span class="tag" data-en="In progress">En cours</span></div>
-          <h3 data-en="DC versus AC air conditioning: an energy balance">Climatisation en courant continu ou alternatif : bilan énergétique</h3>
+          <h4 data-en="DC versus AC air conditioning: an energy balance">Climatisation en courant continu ou alternatif : bilan énergétique</h4>
           <p data-en="Master 1 supervised project, carried out as a group over one semester and still in progress. The question studied: does the photovoltaic surplus available as direct current, used to pre-cool the building during sunny hours thanks to its thermal inertia, bring a gain greater than the electrical gain from removing the conversions alone?">
             Projet tutoré de Master 1, mené en groupe sur un semestre et encore en cours. La question étudiée :
             l'excédent photovoltaïque disponible en courant continu, utilisé pour pré-refroidir le bâtiment
@@ -825,7 +780,7 @@ textarea.input{min-height:150px;resize:vertical}
           </p>
         </div>
         <div class="p-media">
-          <dl class="p-card" data-reveal>
+          <dl class="p-card">
             <div><dt data-en="Setting">Cadre</dt><dd data-en="Supervised project, as a group">Projet tutoré, en groupe</dd></div>
             <div><dt data-en="Duration">Durée</dt><dd data-en="One semester">Un semestre</dd></div>
             <div><dt data-en="Tool">Outil</dt><dd data-en="EnergyPlus, through the Envelop / idfkit web editor">EnergyPlus, via l'éditeur web Envelop / idfkit</dd></div>
@@ -833,19 +788,17 @@ textarea.input{min-height:150px;resize:vertical}
           </dl>
         </div>
       </article>
-
       <article class="project">
         <div class="p-info">
           <span class="p-node" aria-hidden="true"></span>
-          <div class="p-meta"><span class="p-num" aria-hidden="true">P3</span><span class="tag" data-en="Analyse">Analyser</span></div>
-          <h3 data-en="Load curve of a swimming pool">Courbe de charge d'une piscine</h3>
+          <h4 data-en="Load curve of a swimming pool">Courbe de charge d'une piscine</h4>
           <p data-en="Master 1 group project on the load curve of a swimming pool. My share of the work: analysing the load curve and the oral presentation.">
             Projet de groupe de Master 1 sur la courbe de charge d'une piscine. Ma part du travail :
             l'analyse de la courbe de charge et la soutenance orale.
           </p>
         </div>
         <div class="p-media">
-          <dl class="p-card" data-reveal>
+          <dl class="p-card">
             <div><dt data-en="Setting">Cadre</dt><dd data-en="Group project">Projet de groupe</dd></div>
             <div><dt data-en="Subject">Objet</dt><dd data-en="Load curve of a swimming pool">Courbe de charge d'une piscine</dd></div>
             <div><dt data-en="Deliverables">Livrables</dt><dd data-en="Written report and 10-minute oral presentation — November 2026">Rapport écrit et soutenance orale de 10 minutes — novembre 2026</dd></div>
@@ -853,21 +806,21 @@ textarea.input{min-height:150px;resize:vertical}
           </dl>
         </div>
       </article>
+      </div>
 
-      <p class="p-group">BUT GEII · 2022—2026</p>
+      <h3 class="p-group">BUT GEII · 2022–2026</h3>
 
       <article class="project">
         <div class="p-info">
           <span class="p-node" aria-hidden="true"></span>
-          <div class="p-meta"><span class="p-num" aria-hidden="true">P4</span><span class="tag" data-en="Design">Concevoir</span></div>
-          <h3 data-en="Electrical wiring">Câblages électriques</h3>
+          <h4 data-en="Electrical wiring">Câblages électriques</h4>
           <p data-en="On every project, at school as in industry, everything starts with the diagram. It is the basis of the work and what makes the wiring fast and verifiable afterwards.">
             Sur chaque projet, en cours comme en entreprise, tout part du schéma. C'est la base du travail
             et ce qui rend le câblage rapide et vérifiable ensuite.
           </p>
           <ol class="steps">
-            <li><span class="step-n" aria-hidden="true">01</span><div><h4 data-en="Wiring diagram">Schéma électrique</h4><p data-en="Drawing the power and control circuits, marking terminals and conductors, selecting the protective devices.">Tracé des circuits de puissance et de commande, repérage des bornes et des conducteurs, choix des protections.</p></div></li>
-            <li><span class="step-n" aria-hidden="true">02</span><div><h4 data-en="Wiring">Câblage</h4><p data-en="Building the cabinet by following the diagram. When the diagram has a flaw, experience is what brings the wiring back to standard.">Réalisation dans l'armoire en suivant le schéma. Quand le schéma présente un défaut, il faut retomber sur un câblage normé à partir de l'expérience.</p></div></li>
+            <li><span class="step-n" aria-hidden="true">01</span><div><h5 data-en="Wiring diagram">Schéma électrique</h5><p data-en="Drawing the power and control circuits, marking terminals and conductors, selecting the protective devices.">Tracé des circuits de puissance et de commande, repérage des bornes et des conducteurs, choix des protections.</p></div></li>
+            <li><span class="step-n" aria-hidden="true">02</span><div><h5 data-en="Wiring">Câblage</h5><p data-en="Building the cabinet by following the diagram. When the diagram has a flaw, experience is what brings the wiring back to standard.">Réalisation dans l'armoire en suivant le schéma. Quand le schéma présente un défaut, il faut retomber sur un câblage normé à partir de l'expérience.</p></div></li>
           </ol>
         </div>
         <div class="p-media">
@@ -884,8 +837,7 @@ textarea.input{min-height:150px;resize:vertical}
       <article class="project">
         <div class="p-info">
           <span class="p-node" aria-hidden="true"></span>
-          <div class="p-meta"><span class="p-num" aria-hidden="true">P5</span><span class="tag" data-en="Verify">Vérifier</span></div>
-          <h3 data-en="Test sheets and continuity testing">Fiche de tests et tests de continuité</h3>
+          <h4 data-en="Test sheets and continuity testing">Fiche de tests et tests de continuité</h4>
           <p data-en="The test sheet confronts the program with every situation planned for: inputs triggered, expected result, observed result, conclusion. Continuity testing, in turn, uncovered physical faults that the program alone could not reveal on the SAE4 and SAE5 projects.">
             La fiche de tests sert à confronter le programme à toutes les situations prévues : entrées sollicitées,
             résultat attendu, résultat obtenu, conclusion. Les tests de continuité, eux, ont permis de corriger
@@ -906,16 +858,15 @@ textarea.input{min-height:150px;resize:vertical}
       <article class="project">
         <div class="p-info">
           <span class="p-node" aria-hidden="true"></span>
-          <div class="p-meta"><span class="p-num" aria-hidden="true">P6</span><span class="tag" data-en="Maintain and integrate">Maintenir et intégrer</span></div>
-          <h3 data-en="Internship at Agis">Stage chez Agis</h3>
+          <h4 data-en="Internship at Agis">Stage chez Agis</h4>
           <p data-en="Twenty-four weeks in industry over the last two years of the degree, in food processing. Industrial computing maintenance in the second year, then full integration of a machine in the third.">
             Vingt-quatre semaines en entreprise sur les deux dernières années du BUT, en agroalimentaire.
             Maintenance d'informatique industrielle en deuxième année, puis intégration complète d'un
             équipement en troisième année.
           </p>
           <ol class="steps">
-            <li><span class="step-n" aria-hidden="true">01</span><div><h4 data-en="Maintain">Maintenir</h4><p data-en="Repairing an industrial workstation and finding ways to keep it reliable over time.">Remise en état d'un poste industriel et recherche de solutions pour le fiabiliser dans la durée.</p></div></li>
-            <li><span class="step-n" aria-hidden="true">02</span><div><h4 data-en="Integrate">Intégrer</h4><p data-en="BERIEF project: developing and integrating a PLC, drive and HMI assembly on a production machine.">Projet BERIEF : développement et intégration d'un ensemble automate, variateur et IHM sur une machine de production.</p></div></li>
+            <li><span class="step-n" aria-hidden="true">01</span><div><h5 data-en="Maintain">Maintenir</h5><p data-en="Repairing an industrial workstation and finding ways to keep it reliable over time.">Remise en état d'un poste industriel et recherche de solutions pour le fiabiliser dans la durée.</p></div></li>
+            <li><span class="step-n" aria-hidden="true">02</span><div><h5 data-en="Integrate">Intégrer</h5><p data-en="BERIEF project: developing and integrating a PLC, drive and HMI assembly on a production machine.">Projet BERIEF : développement et intégration d'un ensemble automate, variateur et IHM sur une machine de production.</p></div></li>
           </ol>
         </div>
         <div class="p-media">
@@ -932,8 +883,7 @@ textarea.input{min-height:150px;resize:vertical}
       <article class="project">
         <div class="p-info">
           <span class="p-node" aria-hidden="true"></span>
-          <div class="p-meta"><span class="p-num" aria-hidden="true">P7</span><span class="tag" data-en="Build">Réaliser</span></div>
-          <h3 data-en="Lab work and prototypes">Travaux pratiques et prototypes</h3>
+          <h4 data-en="Lab work and prototypes">Travaux pratiques et prototypes</h4>
           <p data-en="Coursework projects: an instrumented mobile robot, automation benches with position sensors, control pendants and cabinets assembled then commissioned.">
             Projets de formation : robot mobile instrumenté, bancs d'automatisme avec capteurs de position,
             pupitres et armoires montés puis mis en service.
@@ -952,36 +902,31 @@ textarea.input{min-height:150px;resize:vertical}
 
 <section class="sec" id="parcours">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="sec-idx">04</span>
-      <h2 class="sec-title" data-en="Background">Parcours</h2>
-      <span class="sec-ref" data-en="Education and experience">Formation et expérience</span>
-      <span class="sec-line" aria-hidden="true"></span>
-    </div>
+    <h2 class="sec-title" data-en="Background">Parcours</h2>
     <div class="timeline">
       <div class="tl-rail" aria-hidden="true"><span class="tl-fill"></span></div>
-      <div class="entry" data-reveal>
-        <div class="when">2026 — 2027</div>
+      <div class="entry">
+        <div class="when">2026–2027</div>
         <div>
           <h3 data-en="Master 1 Energy — University of La Réunion">Master 1 Énergie — Université de La Réunion</h3>
           <p data-en="Faculty of Science and Technology, Moufia campus, Saint-Denis.">UFR Sciences et Technologies, campus du Moufia, Saint-Denis.</p>
         </div>
       </div>
-      <div class="entry" data-reveal>
-        <div class="when">2022 — 2026</div>
+      <div class="entry">
+        <div class="when">2022–2026</div>
         <div>
           <h3 data-en="BUT GEII — IUT de Nantes">BUT GEII — IUT de Nantes</h3>
           <p data-en="Electrical engineering and industrial computing, majoring in Automation and Industrial Computing.">Génie électrique et informatique industrielle, parcours Automatisme et informatique industrielle.</p>
         </div>
       </div>
-      <div class="entry" data-reveal>
-        <div class="when">2024 — 2026</div>
+      <div class="entry">
+        <div class="when">2024–2026</div>
         <div>
           <h3 data-en="Internships at Agis — 24 weeks">Stages chez Agis — 24 semaines</h3>
           <p data-en="Industrial computing maintenance, then the BERIEF project: PLC, drive and HMI integrated on a machine.">Maintenance d'informatique industrielle, puis projet BERIEF : automate, variateur et IHM intégrés sur machine.</p>
         </div>
       </div>
-      <div class="entry" data-reveal>
+      <div class="entry">
         <div class="when">2022</div>
         <div>
           <h3 data-en="French Baccalaureate — STI2D">Baccalauréat STI2D</h3>
@@ -994,14 +939,9 @@ textarea.input{min-height:150px;resize:vertical}
 
 <section class="sec" id="contact">
   <div class="wrap">
-    <div class="sec-head">
-      <span class="sec-idx">05</span>
-      <h2 class="sec-title" data-en="Contact">Contact</h2>
-      <span class="sec-ref" data-en="Available for a 2027 internship">Disponible pour un stage 2027</span>
-      <span class="sec-line" aria-hidden="true"></span>
-    </div>
+    <h2 class="sec-title" data-en="Contact">Contact</h2>
     <div class="contact">
-      <div data-reveal>
+      <div>
         <p class="contact-big" data-en="Let's talk about your solar project.">Parlons de votre projet solaire.</p>
         <p class="contact-sub" data-en="An internship offer, a question about my background or a project to discuss: write to me here, I reply by e-mail.">Une offre de stage, une question sur mon parcours ou un projet à évoquer : écrivez-moi ici, je réponds par e-mail.</p>
         <ul class="channels">
@@ -1012,11 +952,11 @@ textarea.input{min-height:150px;resize:vertical}
           </li>
           <li class="channel">
             <span class="label">LinkedIn</span>
-            <a class="val" href="https://www.linkedin.com/in/nathan-mourat-ba54a3183" target="_blank" rel="noopener">nathan-mourat ↗</a>
+            <a class="val" href="https://www.linkedin.com/in/nathan-mourat-ba54a3183" target="_blank" rel="noopener">nathan-mourat<svg class="ico" aria-hidden="true"><use href="#i-out"/></svg></a>
           </li>
           <li class="channel">
             <span class="label">CV</span>
-            <span class="val"><a href="CV_Nathan_Mourat_FR.pdf" download lang="fr">Français ↓</a> · <a href="CV_Nathan_Mourat_EN.pdf" download lang="en">English ↓</a></span>
+            <span class="val"><a href="CV_Nathan_Mourat_FR.pdf" download lang="fr">Français<svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></a> · <a href="CV_Nathan_Mourat_EN.pdf" download lang="en">English<svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></a></span>
             <span class="note" data-en="PDF, one page">PDF, une page</span>
           </li>
           <li class="channel">
@@ -1027,7 +967,7 @@ textarea.input{min-height:150px;resize:vertical}
         </ul>
       </div>
 
-      <div data-reveal>
+      <div>
         <form class="form" id="contactForm" action="https://formsubmit.co/nathanmourat6@gmail.com" method="POST" novalidate>
           <div class="form-grid">
             <div class="field">
@@ -1064,7 +1004,7 @@ textarea.input{min-height:150px;resize:vertical}
           <input type="hidden" name="_template" value="table">
           <div class="form-foot">
             <p class="form-note" data-en="Your message is forwarded to my inbox through the FormSubmit service. Your e-mail address is only used to reply to you.">Votre message m'est transmis par le service FormSubmit. Votre adresse e-mail sert uniquement à vous répondre.</p>
-            <button class="btn btn-primary magnetic" id="sendBtn" type="submit"><span class="btn-label" data-en="Send">Envoyer</span><span class="arr" aria-hidden="true">→</span></button>
+            <button class="btn btn-primary" id="sendBtn" type="submit"><span class="btn-label" data-en="Send message">Envoyer le message</span></button>
           </div>
           <div class="form-alert" id="formAlert" role="alert" hidden></div>
         </form>
@@ -1084,10 +1024,9 @@ textarea.input{min-height:150px;resize:vertical}
 
 <footer class="foot">
   <div class="wrap">
-    <p class="wordmark" aria-hidden="true"><span>Nathan Mourat</span></p>
     <div class="foot-row">
       <p data-en="Nathan Mourat — Master 1 Energy, University of La Réunion. Portfolio updated November 2026.">Nathan Mourat — Master 1 Énergie, Université de La Réunion. Portfolio mis à jour en novembre 2026.</p>
-      <a href="#profil" data-en="Back to top ↑">Haut de page ↑</a>
+      <a href="#profil" data-en="Back to top">Haut de page</a>
     </div>
   </div>
 </footer>
@@ -1098,8 +1037,8 @@ textarea.input{min-height:150px;resize:vertical}
     <button type="button" class="lb-btn" id="lbClose" data-en="Close">Fermer</button>
   </div>
   <figure class="lb-fig"><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption></figure>
-  <button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="Image précédente" data-en-label="Previous image">←</button>
-  <button type="button" class="lb-btn lb-next" id="lbNext" aria-label="Image suivante" data-en-label="Next image">→</button>
+  <button type="button" class="lb-btn lb-prev" id="lbPrev" aria-label="Image précédente" data-en-label="Previous image"><svg class="ico" aria-hidden="true"><use href="#i-left"/></svg></button>
+  <button type="button" class="lb-btn lb-next" id="lbNext" aria-label="Image suivante" data-en-label="Next image"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -1109,7 +1048,6 @@ textarea.input{min-height:150px;resize:vertical}
   'use strict';
   var root = document.documentElement;
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   var motion = root.classList.contains('motion') && !reduced &&
                typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
   window.__motionReady = true;
@@ -1149,18 +1087,19 @@ textarea.input{min-height:150px;resize:vertical}
     txt.split('').forEach(function (c) { var s = document.createElement('span'); s.className = 'ch'; s.textContent = c; el.appendChild(s); });
     return $$('.ch', el);
   }
-  function splitWords(el) {
-    var words = el.textContent.trim().split(/\s+/); el.textContent = '';
-    words.forEach(function (w, i) {
-      var s = document.createElement('span'); s.className = 'w'; s.textContent = w; el.appendChild(s);
-      if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
-    });
-    return $$('.w', el);
-  }
 
   /* ---------- langue ---------- */
+  // typographie : apostrophes courbes, espaces insécables avant la ponctuation double et les unités
+  function typo(v) {
+    return v.trim().replace(/[ \t\r\n]+/g, ' ').replace(/'/g, '\u2019')
+      .replace(/ ([:;?!%])/g, '\u00a0$1').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00a0').replace(/(\d) (?=(?:avril|juillet|novembre|April|July|November)\b)/g, '$1\u00a0').replace(/1er (?=avril|novembre)/g, '1er\u00a0')
+      .replace(/(\d) (s|W|kW|L|m³|Wc|Wp)(?![\wà-ÿ])/g, '$1\u00a0$2');
+  }
   var tNodes = $$('[data-en]');
-  tNodes.forEach(function (el) { el.setAttribute('data-fr', el.textContent.trim().replace(/\s+/g, ' ')); });
+  tNodes.forEach(function (el) {
+    el.setAttribute('data-fr', typo(el.textContent));
+    el.setAttribute('data-en', typo(el.getAttribute('data-en')));
+  });
   var aNodes = $$('[data-en-label]');
   aNodes.forEach(function (el) { el.setAttribute('data-fr-label', el.getAttribute('aria-label') || ''); });
   var altNodes = $$('[data-en-alt]');
@@ -1188,7 +1127,7 @@ textarea.input{min-height:150px;resize:vertical}
   /* ---------- barre du haut : progression, état, lien actif ---------- */
   var topbar = $('.topbar'), bar = $('.progress span');
   var navLinks = $$('.nav a'), targets = navLinks.map(function (a) { return $(a.getAttribute('href')); });
-  var lastY = window.scrollY, vel = 0, dir = 1, ticking = false;
+  var ticking = false;
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
   function update() {
     ticking = false;
@@ -1203,31 +1142,10 @@ textarea.input{min-height:150px;resize:vertical}
       a.classList.toggle('on', i === cur);
       if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
-    var dy = y - lastY;
-    if (dy) dir = dy > 0 ? 1 : -1;
-    vel = Math.min(Math.abs(dy), 80);
-    lastY = y;
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   update();
-
-  /* ---------- bandeau : vitesse et sens suivent le défilement ---------- */
-  (function () {
-    var track = $('.marquee-track');
-    if (!track || reduced || !track.getAnimations) return;
-    var anim = track.getAnimations()[0];
-    if (!anim) return;
-    var rate = 1, visible = true;
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(track);
-    (function loop() {
-      requestAnimationFrame(loop);
-      if (!visible) return;
-      rate += (dir * (1 + Math.min(vel / 6, 5)) - rate) * 0.08;
-      vel *= 0.9;
-      anim.playbackRate = rate;
-    })();
-  })();
 
   /* ---------- menu mobile ---------- */
   var menuBtn = $('#menuBtn'), menu = $('#menu'), menuLinks = $$('#menu a');
@@ -1238,8 +1156,9 @@ textarea.input{min-height:150px;resize:vertical}
     menuBtn.setAttribute('aria-expanded', 'true');
     setMenuLabel();
     if (motion) {
-      gsap.fromTo(menu, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.55, ease: 'power4.inOut' });
-      gsap.fromTo(menuLinks, { yPercent: 110 }, { yPercent: 0, duration: 0.7, stagger: 0.05, delay: 0.2, ease: 'power4.out' });
+      gsap.killTweensOf(menu);
+      gsap.fromTo(menu, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.4, ease: 'power4.out' });
+      gsap.fromTo(menuLinks, { yPercent: 110 }, { yPercent: 0, duration: 0.45, stagger: 0.035, ease: 'power4.out' });
     }
     menuLinks[0].focus({ preventScroll: true });
   }
@@ -1248,11 +1167,11 @@ textarea.input{min-height:150px;resize:vertical}
     root.classList.remove('menu-open');
     menuBtn.setAttribute('aria-expanded', 'false');
     function done() { menu.hidden = true; setMenuLabel(); }
-    if (motion) gsap.to(menu, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.45, ease: 'power4.inOut', onComplete: done });
+    if (motion) gsap.to(menu, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.22, ease: 'power3.out', onComplete: done });
     else done();
     if (refocus) menuBtn.focus();
   }
-  menuBtn.addEventListener('click', function () { if (menu.hidden) openMenu(); else closeMenu(true); });
+  menuBtn.addEventListener('click', function () { if (root.classList.contains('menu-open')) closeMenu(true); else openMenu(); });
   menuLinks.forEach(function (a) { a.addEventListener('click', function () { closeMenu(false); }); });
   document.addEventListener('keydown', function (e) {
     if (menu.hidden) return;
@@ -1264,26 +1183,6 @@ textarea.input{min-height:150px;resize:vertical}
   });
   window.addEventListener('resize', function () { if (window.innerWidth > 860) closeMenu(false); });
   hooks.push(setMenuLabel);
-
-  /* ---------- accroche défilante ---------- */
-  (function () {
-    var win = $('.ticker-win');
-    if (!win) return;
-    var list = $('.ticker-list', win), items = $$('span', list), i = 0;
-    function size() {
-      win.style.width = Math.ceil(items[i].getBoundingClientRect().width) + 'px';
-      list.style.transform = 'translateY(' + (-1.25 * i) + 'em)';
-    }
-    hooks.push(size);
-    window.addEventListener('resize', size);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
-    if (reduced) return;
-    setInterval(function () {
-      if (document.hidden) return;
-      i = (i + 1) % items.length;
-      size();
-    }, 2600);
-  })();
 
   /* ---------- schéma PV + stockage ---------- */
   var plant = (function () {
@@ -1382,10 +1281,11 @@ textarea.input{min-height:150px;resize:vertical}
       img.alt = src.getAttribute('alt') || '';
       cap.textContent = capOf(btns[idx]);
       cnt.textContent = pad(idx + 1) + ' / ' + pad(btns.length);
-      if (motion) gsap.fromTo(img, { autoAlpha: 0, scale: 0.97 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: 'power3.out' });
     }
     btns.forEach(function (b, i) {
-      b.addEventListener('click', function () { opener = b; show(i); dlg.showModal(); root.classList.add('lb-open'); });
+      b.addEventListener('click', function () { opener = b; show(i); dlg.showModal(); root.classList.add('lb-open');
+        if (motion) gsap.fromTo(img, { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'power3.out' });
+      });
     });
     $('#lbClose').addEventListener('click', function () { dlg.close(); });
     $('#lbPrev').addEventListener('click', function () { show(idx - 1); });
@@ -1513,31 +1413,6 @@ textarea.input{min-height:150px;resize:vertical}
     });
   })();
 
-  /* ---------- signature du pied de page : occupe toute la largeur ---------- */
-  (function () {
-    var wm = $('.wordmark span');
-    if (!wm) return;
-    function fit() {
-      wm.style.fontSize = '100px';
-      var w = wm.getBoundingClientRect().width, avail = wm.parentNode.clientWidth;
-      if (w) wm.style.fontSize = Math.floor(100 * avail / w * 0.995) + 'px';
-    }
-    fit();
-    window.addEventListener('resize', fit);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { fit(); if (motion) ScrollTrigger.refresh(); });
-  })();
-
-  /* ---------- texte manifeste : les mots s'allument au défilement ---------- */
-  var statement = $('.statement'), stTween = null;
-  hooks.push(function () {
-    if (!motion || !statement) return;
-    if (stTween) { stTween.scrollTrigger.kill(); stTween.kill(); }
-    stTween = gsap.fromTo(splitWords(statement), { opacity: 0.14 }, {
-      opacity: 1, ease: 'none', stagger: 0.1,
-      scrollTrigger: { trigger: statement, start: 'top 80%', end: 'bottom 45%', scrub: 0.5 }
-    });
-  });
-
   applyLang(stored('lang') === 'en' ? 'en' : 'fr');
 
   if (!motion) {
@@ -1546,62 +1421,28 @@ textarea.input{min-height:150px;resize:vertical}
     return;
   }
 
-  /* ---------- intro : nom, accroche, schéma qui se trace, sectionneur qui se ferme ---------- */
+  /* ---------- le moment animé de la page : le nom s'ouvre, le schéma se trace, le sectionneur se ferme ---------- */
   var chars = [];
   $$('.hero-title .word').forEach(function (w) { chars = chars.concat(splitChars(w)); });
   gsap.set('.hero-title', { autoAlpha: 1 });
   gsap.set('#blade', { svgOrigin: '352 176', rotation: -36 });
   gsap.timeline({ defaults: { ease: 'power3.out' } })
-    .fromTo('.hero .eyebrow', { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.7 }, 0)
-    .fromTo(chars, { yPercent: 115 }, { yPercent: 0, duration: 1.1, ease: 'power4.out', stagger: 0.035 }, 0.05)
-    .fromTo('.hero-title', { '--wdth': 64 }, { '--wdth': 100, duration: 1.6, ease: 'expo.out' }, 0.1)
-    .fromTo('.hero [data-intro]', { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.09 }, 0.5)
-    .fromTo('.plant', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.9 }, 0.45)
-    .fromTo('.plant .wire', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, stagger: 0.05, ease: 'power2.inOut' }, 0.7)
-    .fromTo('.plant .cmp', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, stagger: 0.06 }, 1.0)
-    .to('#blade', { rotation: 0, duration: 0.5, ease: 'back.out(2.2)' }, 1.95)
-    .call(plant.start, null, 2.3)
-    .fromTo('.marquee', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.8 }, 1.1);
-
-  /* ---------- titres de section : filet tracé + largeur de police qui s'ouvre ---------- */
-  $$('.sec-head').forEach(function (h) {
-    gsap.timeline({ scrollTrigger: { trigger: h, start: 'top 85%' } })
-      .fromTo($('.sec-line', h), { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: 'power3.inOut' }, 0)
-      .fromTo($('.sec-title', h), { '--wdth': 62, autoAlpha: 0, y: 24 }, { '--wdth': 100, autoAlpha: 1, y: 0, duration: 1.1, ease: 'power3.out' }, 0)
-      .fromTo([$('.sec-idx', h), $('.sec-ref', h)], { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, stagger: 0.1 }, 0.3);
-  });
-
-  /* ---------- apparitions ---------- */
-  gsap.set('[data-reveal]', { autoAlpha: 0, y: 28 });
-  ScrollTrigger.batch('[data-reveal]', {
-    start: 'top 90%', once: true,
-    onEnter: function (b) { gsap.to(b, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out', overwrite: true }); }
-  });
-
-  $$('[data-count]').forEach(function (el) {
-    var end = +el.getAttribute('data-count'), o = { v: 0 };
-    el.textContent = '0';
-    gsap.to(o, {
-      v: end, duration: 1.6, ease: 'power2.out',
-      scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-      onUpdate: function () { el.textContent = Math.round(o.v); }
-    });
-  });
-
-  $$('.strip').forEach(function (s) {
-    gsap.fromTo($$('.terms li', s), { autoAlpha: 0, x: -12 }, {
-      autoAlpha: 1, x: 0, duration: 0.6, stagger: 0.06, ease: 'power2.out',
-      scrollTrigger: { trigger: s, start: 'top 85%' }
-    });
-  });
+    .fromTo(chars, { yPercent: 115 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.03 }, 0)
+    .fromTo('.hero-title', { '--wdth': 64 }, { '--wdth': 100, duration: 1.3, ease: 'expo.out' }, 0)
+    .fromTo('.hero [data-intro]', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.05 }, 0.2)
+    .fromTo('.plant', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 0.2)
+    .fromTo('.plant .wire', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, stagger: 0.05, ease: 'power2.inOut' }, 0.4)
+    .fromTo('.plant .cmp', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, stagger: 0.05 }, 0.7)
+    .to('#blade', { rotation: 0, duration: 0.5, ease: 'back.out(2.2)' }, 1.5)
+    .call(plant.start, null, 1.85);
 
   /* ---------- projets : le « courant » descend le long du rail ---------- */
-  var spark = $('.rail-spark');
+  var spark = $('.rail-spark'), rail = $('.rail');
   gsap.fromTo('.rail-fill', { scaleY: 0 }, {
     scaleY: 1, ease: 'none',
     scrollTrigger: {
       trigger: '.projects', start: 'top 60%', end: 'bottom 60%', scrub: true,
-      onUpdate: function (st) { spark.style.top = (st.progress * 100) + '%'; }
+      onUpdate: function (st) { spark.style.transform = 'translateY(' + st.progress * rail.offsetHeight + 'px)'; }
     }
   });
   $$('.project').forEach(function (p) {
@@ -1611,29 +1452,16 @@ textarea.input{min-height:150px;resize:vertical}
       onLeaveBack: function () { p.classList.remove('live'); }
     });
   });
-  $$('.shot').forEach(function (s) {
-    gsap.timeline({ scrollTrigger: { trigger: s, start: 'top 88%' } })
-      .fromTo($('.zoom', s), { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power4.inOut', clearProps: 'clipPath' })
-      .fromTo($('img', s), { scale: 1.22 }, { scale: 1, duration: 1.5, ease: 'power3.out', clearProps: 'transform' }, 0)
-      .fromTo($('figcaption', s), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 0.55);
+  // photos sous la ligne de flottaison : dévoilées une fois, de haut en bas
+  $$('.shot .zoom').forEach(function (z) {
+    if (z.getBoundingClientRect().top < window.innerHeight) return;
+    gsap.fromTo(z, { clipPath: 'inset(0% 0% 100% 0%)' }, {
+      clipPath: 'inset(0% 0% 0% 0%)', duration: 0.7, ease: 'power4.out', clearProps: 'clipPath',
+      scrollTrigger: { trigger: z, start: 'top 92%', once: true }
+    });
   });
 
   gsap.fromTo('.tl-fill', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.timeline', start: 'top 70%', end: 'bottom 60%', scrub: true } });
-  gsap.fromTo('.wordmark span', { '--fill': '0%' }, { '--fill': '100%', ease: 'none', scrollTrigger: { trigger: '.foot', start: 'top 90%', end: 'bottom bottom', scrub: true } });
-
-  /* ---------- boutons magnétiques (souris uniquement) ---------- */
-  if (finePointer) {
-    $$('.magnetic').forEach(function (b) {
-      var xTo = gsap.quickTo(b, 'x', { duration: 0.6, ease: 'power3' });
-      var yTo = gsap.quickTo(b, 'y', { duration: 0.6, ease: 'power3' });
-      b.addEventListener('mousemove', function (e) {
-        var r = b.getBoundingClientRect();
-        xTo((e.clientX - r.left - r.width / 2) * 0.25);
-        yTo((e.clientY - r.top - r.height / 2) * 0.35);
-      });
-      b.addEventListener('mouseleave', function () { xTo(0); yTo(0); });
-    });
-  }
 })();
 </script>
 </body>
