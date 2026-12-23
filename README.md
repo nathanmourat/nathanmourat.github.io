@@ -5,7 +5,8 @@ Site statique : une seule page `index.html` (HTML, CSS, JavaScript), servie par 
 - Animations : GSAP 3.12.5 + ScrollTrigger (CDN cdnjs). Sans GSAP, ou avec « réduire les animations » activé, tout le contenu reste affiché sans animation.
 - Polices (Google Fonts) : Archivo pour les titres, IBM Plex Sans pour les textes, IBM Plex Mono pour les données uniquement (mesures, dates, repères).
 - Mouvement : un parcours au défilement en haut de page, le rail des projets et le dévoilement des photos.
-- Parcours du courant (haut de page) : un seul dessin SVG vertical en cinq étapes (soleil, modules, coffret DC, bus DC, réseau). La caméra descend au défilement, le courant attend que -Q1 soit fermé. Curseur d'ensoleillement à l'étape Bus DC (démo illustrative, P ≈ Pc × G / 1000, convertisseur MPPT non représenté). Sans animation, ou sur téléphone à l'horizontale, les étapes s'empilent avec une vue fixe chacune.
+- Parcours (haut de page) : cinq photos plein écran (soleil, modules, armoire, batteries, réseau). Au défilement, on plonge dans un point de la photo et la suivante s'ouvre en cercle à cet endroit. Curseur d'ensoleillement à l'étape Modules (démo illustrative, P ≈ Pc × G / 1000). Sans animation, ou sur téléphone à l'horizontale, les étapes s'empilent.
+- Photos du parcours (`parcours-*.webp`, recadrées et parfois assombries), licence Unsplash : [Chris Barbalis](https://unsplash.com/photos/IdGjFFoNWaI), [Benjamin Jopen](https://unsplash.com/photos/2SfssudtyIA), [Raymond Sime](https://unsplash.com/photos/NAchd3UmxXo), [Vanya Smythe](https://unsplash.com/photos/CH7kRmyBQ4I), [Bernd Dittrich](https://unsplash.com/photos/L30muKCVcvc).
 - Bilingue FR / EN : chaque texte traduit porte un attribut `data-en`.
 
 ## Formulaire de contact
