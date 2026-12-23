@@ -27,7 +27,8 @@
 /* Les animations d'entrée ne masquent le contenu que si le JS tourne ; filet de sécurité si GSAP ne charge pas. */
 (function (r) {
   r.classList.add('js');
-  if (!window.matchMedia || !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  window.LOW = '(orientation: landscape) and (max-height: 540px)';
+  if (window.matchMedia && !matchMedia('(prefers-reduced-motion: reduce)').matches && !matchMedia(LOW).matches) {
     r.classList.add('motion');
     setTimeout(function () { if (!window.__motionReady) r.classList.remove('motion'); }, 3500);
   }
@@ -99,6 +100,7 @@ a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
 .topbar.scrolled,.menu-open .topbar{background:rgba(10,15,18,.84);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom-color:var(--line)}
 .topbar .wrap{height:100%;display:flex;align-items:center;gap:20px}
 @media (max-width:440px){.topbar .wrap{gap:10px}}
+@media (max-width:350px){.menu-btn > span:last-child{display:none}}
 .brand{display:flex;align-items:center;min-height:44px;margin-right:auto;white-space:nowrap;text-decoration:none;font:700 .95rem/1 var(--display);letter-spacing:.03em;text-transform:uppercase}
 .nav{display:flex;gap:26px}
 .nav a{position:relative;padding:14px 0;font:500 .95rem/1 var(--body);color:var(--muted);text-decoration:none;transition:color .2s}
@@ -132,13 +134,10 @@ a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
 .menu-foot{margin:0;font-size:.95rem;color:var(--muted)}
 
 /* ---- hero ---- */
-.hero{position:relative;padding-top:calc(var(--headh) + clamp(28px,6vh,72px));padding-bottom:clamp(40px,7vh,88px)}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(32px,5vw,64px);align-items:center}
-.hero-copy{container-type:inline-size}
-@media (max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+.panel-1{container-type:inline-size}
 .hero-title{
   margin:0;font-family:var(--display);font-weight:800;font-size:clamp(2.6rem,7.2vw,6rem);line-height:.88;
-  font-size:clamp(2.6rem,20cqi,6rem); /* « MOURAT. » ≈ 4,76 em : 20 % de la colonne garantit une seule ligne */
+  font-size:clamp(2.4rem,20cqi,6rem); /* « MOURAT. » ≈ 4,76 em : 20 % de la colonne garantit une seule ligne */
   letter-spacing:-.035em;text-transform:uppercase;font-variation-settings:"wdth" var(--wdth,100);
 }
 .hero-title .line{display:block;overflow:hidden;white-space:nowrap;padding-bottom:.06em;margin-bottom:-.06em}
@@ -164,34 +163,104 @@ a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
 }
 .btn:disabled{opacity:.65;cursor:progress}
 
-/* ---- schéma de principe animé ---- */
-.plant{position:relative;padding:14px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(17,26,31,.92),rgba(10,15,18,.8))}
-.plant-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;padding:0 2px 10px;border-bottom:1px dashed var(--line-2);font:400 .8rem/1.3 var(--mono);color:var(--dim)}
-.plant-svg{display:block;width:100%;height:auto;margin-block:8px 6px}
-.plant-svg .wire{fill:none;stroke:#4b6272;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-.plant-svg .bus{stroke:#5d7686;stroke-width:3.2}
-.plant-svg .sym{fill:none;stroke:#a9bcc7;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.plant-svg .fillbox{fill:#0f171c}
-.plant-svg .thick{stroke-width:3.4}
-.plant-svg .encl{fill:none;stroke:#3f5462;stroke-width:1;stroke-dasharray:4 3}
-.plant-svg .node{fill:#a9bcc7}
-.plant-svg .lbl{font:500 12px var(--mono);letter-spacing:.03em;fill:var(--muted)}
-.plant-svg .tg{font:500 11px var(--mono);fill:var(--dim)}
-@media (max-width:600px){.plant-svg .lbl{font-size:15px;letter-spacing:0}.plant-svg .tg{font-size:13px}}
-.plant-svg .strong{fill:var(--ink-2)}
-.plant-svg .mid{text-anchor:middle}
-.plant-svg .sun{opacity:var(--sun,1);transition:opacity .4s}
-.plant-svg .sun-rays{fill:none;stroke:var(--accent);stroke-width:2.2;stroke-linecap:round;transform-box:fill-box;transform-origin:center;animation:spin 24s linear infinite}
-.plant-svg .sun-core{fill:var(--accent)}
-.plant-svg .sun-halo{fill:var(--accent);opacity:.14}
-.plant-svg .soc-frame{fill:none;stroke:#a9bcc7;stroke-width:1}
-.plant-svg .soc-fill{fill:var(--dc);transform-box:fill-box;transform-origin:50% 100%;transition:transform .3s linear}
-.plant-svg .flow{fill:none;stroke:var(--accent);stroke-width:2.6;stroke-linecap:round;stroke-dasharray:2 10;opacity:0;filter:url(#glow);transition:opacity .5s,stroke .4s}
-.plant-svg .flow.on{opacity:1}
-.plant-svg .flow.rev{stroke:var(--dc)}
-.plant-svg:not(.live) .flow{opacity:0!important}
+/* ---- parcours du courant : un dessin vertical, la caméra descend, le courant suit ----
+   Avec animation : .stage reste collée à l'écran et .story donne la longueur de défilement.
+   Sans animation : les panneaux s'empilent, chacun avec sa vue fixe (.still). */
+.panels{display:grid;gap:clamp(56px,9vw,96px);padding-block:calc(var(--headh) + 40px) 64px}
+.panel{min-width:0}
+.panel h2{margin:0;font:800 clamp(1.7rem,3.6vw,3rem)/1 var(--display);letter-spacing:-.025em}
+.panel h2 + p{margin:14px 0 0;max-width:46ch;color:var(--ink-2)}
+.panel .fine{margin:12px 0 0;max-width:52ch;font-size:.88rem;line-height:1.45;color:var(--muted)}
+.panel .readout{margin-top:20px;max-width:420px}
+.panel .readout dd{font-size:1.15rem}
+@media (max-width:480px){.panel .readout dd{font-size:.95rem}}
+.irr{max-width:420px;margin-top:12px}
+.world{position:absolute;width:0;height:0;overflow:hidden}
+.still{display:block;width:100%;max-width:460px;height:auto;margin-top:24px}
+.veil,.stops{display:none}
+.thumbs{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:20px 0 0;padding:0;max-width:470px}
+.thumbs a{display:block;font-size:.9rem;line-height:1.25;text-decoration:none;color:var(--ink)}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;margin-bottom:6px;border:1px solid var(--line-2);background:#fff;transition:border-color .2s}
+@media (hover:hover){.thumbs a:hover img{border-color:var(--accent)}}
+
+.motion .story{height:520vh;height:520svh}
+.motion .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.motion .world{left:0;top:0;overflow:visible;will-change:transform;max-width:none}
+.motion .still{display:none}
+.motion .veil{display:block;position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,15,18,.92) 0,rgba(10,15,18,.8) 34%,transparent 52%)}
+.motion .panels{position:relative;display:block;height:100%;padding-block:0;pointer-events:none}
+.motion .panel{position:absolute;left:var(--gut);top:var(--headh);bottom:0;width:min(43%,500px);display:flex;flex-direction:column;justify-content:center;pointer-events:auto}
+.motion .panel + .panel{opacity:0;visibility:hidden}
+.motion .stops{position:absolute;right:clamp(16px,2.4vw,40px);top:50%;display:grid;transform:translateY(-50%)}
+.stops button{min-height:36px;padding:0;border:0;background:none;color:var(--dim);font:500 .9rem var(--body);text-align:right;cursor:pointer;transition:color .2s}
+.stops button:hover{color:var(--ink)}
+.stops button[aria-current]{color:var(--accent)}
+@media (max-width:1180px){.motion .stops{display:none}}
+@media (max-width:900px){
+  .motion .topbar{background:var(--bg)}
+  .motion .veil{background:linear-gradient(0deg,var(--bg) 0,rgba(10,15,18,.96) 38%,rgba(10,15,18,.55) 52%,transparent 64%)}
+  .motion .panel{top:auto;bottom:20px;left:var(--gut);right:var(--gut);width:auto;max-width:560px}
+  .motion .panel-1 .school{margin-top:14px}
+  .motion .panel-1 .ask{margin-top:12px;font-size:.96rem;line-height:1.45}
+  .motion .panel-1 .cta{margin-top:16px;gap:8px}
+  .motion .panel-1 .btn{min-height:44px;padding:0 14px;font-size:.95rem}
+  .motion .panel-1 .hero-title{font-size:clamp(2.2rem,17cqi,5rem)}
+  .motion .panel .readout{margin-top:14px}
+}
+@media (max-width:900px) and (max-height:600px){
+  .motion .panel h2{font-size:1.35rem}
+  .motion .panel h2 + p,.motion .panel h2 ~ p{margin-top:8px;font-size:.9rem;line-height:1.4}
+  .motion .panel .irr{margin-top:4px}
+  .motion .panel .readout,.motion .thumbs{margin-top:8px}
+}
+/* version empilée sur grand écran : texte à gauche, vue fixe à droite */
+@media (min-width:901px){
+  html:not(.motion) .panel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(32px,5vw,64px);align-content:center}
+  html:not(.motion) .panel > *{grid-column:1}
+  html:not(.motion) .panel > .still{grid-column:2;grid-row:1/span 8;align-self:center;justify-self:center;margin-top:0}
+}
+@media (max-width:360px){.thumbs a{font-size:.76rem}}
+/* dessin */
+#scene text{font-family:var(--mono);font-weight:500}
+.wl{font-size:20px;fill:var(--ink-2)}
+.wl.tag{font-size:22px;fill:var(--accent)}
+.wl.sm{font-size:17px;fill:var(--muted)}
+.wl.pl{font-size:30px;fill:var(--danger)}.wl.mi{font-size:30px;fill:var(--dc)}
+.dk{font-size:20px;fill:#1b2a32}
+@media (max-width:900px){.wl{font-size:26px}.wl.tag{font-size:28px}.wl.sm{font-size:22px}}
+.arc{fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.45}
+.arc.far{stroke-dasharray:2 14;stroke-width:3;stroke-linecap:round;opacity:.35}
+.ticks{fill:none;stroke:var(--accent);stroke-width:14;stroke-dasharray:2 21.562;opacity:.6;transform-origin:0 430px;animation:spin 120s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.plant-ctrl{display:grid;gap:12px;padding-top:12px;border-top:1px dashed var(--line-2)}
+.rays{fill:none;stroke:var(--accent-hi);stroke-width:4;stroke-linecap:round}
+.ground{stroke:#6f828d;stroke-width:3}
+.hatch{stroke:#33464f;stroke-width:14;stroke-dasharray:3 11}
+.leg{fill:none;stroke:#6f828d;stroke-width:9;stroke-linejoin:round}
+.lit{fill:#9fd8ff;opacity:.26}
+.cu{fill:none;stroke-width:9;stroke-linejoin:round}
+.cp{stroke:#8e4234}.cm{stroke:#2c607f}.ca{stroke:#85573a}.cn{stroke:#2c607f}
+.door{fill:rgba(147,183,200,.08);stroke:#6f828d;stroke-width:2.5}
+.door-l{stroke:#a9bcc7;stroke-width:8;stroke-linecap:round}
+.box{fill:#16222a;stroke:#a9bcc7;stroke-width:3}
+.sy{fill:none;stroke:#a9bcc7;stroke-width:2.5;stroke-linecap:round}
+.sine{fill:none;stroke:var(--accent);stroke-width:3.5}
+.py path{fill:none;stroke:#8da1ac;stroke-width:4;stroke-linejoin:round}
+.py .iso{stroke:var(--ink-2);stroke-width:6;stroke-dasharray:5 3}
+.py.small path{stroke:#4b6272;stroke-width:5}
+.line{fill:none;stroke:#5b6d77;stroke-width:2.5}.line.thin{stroke-width:1.5;opacity:.6}
+.win{fill:var(--accent-hi)}
+.led{fill:var(--accent)}
+.fl{fill:none;stroke:var(--accent-hi);stroke-width:5;stroke-linecap:round;stroke-dasharray:3 17}
+.fl.ret{stroke:#bfe6ff}
+.fl.sunray{stroke:var(--accent);stroke-width:4;stroke-dasharray:14 46;opacity:.75}
+.fl.thinf{stroke-width:3.5}
+.hal{fill:none;stroke:var(--accent);stroke-width:9;opacity:.5}
+.hal.ret{stroke:var(--dc)}
+.hal.thinf{stroke-width:3;opacity:.6}
+.flow{opacity:0;transition:opacity .4s}
+.flow.on{opacity:1}
+#sc1{opacity:var(--sun,1);transition:opacity .4s}
+
 .irr{display:flex;align-items:center;gap:14px}
 .irr label{flex:none;font-size:.95rem;color:var(--ink-2)}
 input[type=range]{--pct:80%;flex:1;min-width:0;height:44px;margin:0;background:transparent;cursor:pointer;-webkit-appearance:none;appearance:none}
@@ -200,12 +269,11 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
 input[type=range]::-moz-range-track{height:3px;background:var(--line-2)}
 input[type=range]::-moz-range-progress{height:3px;background:var(--accent)}
 input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--accent)}
-.readout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0;background:var(--line);border:1px solid var(--line)}
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;margin:0;background:var(--line);border:1px solid var(--line)}
 .readout div{min-width:0;padding:8px 10px;background:var(--bg-2)}
 .readout dt{font-size:.8rem;line-height:1.3;color:var(--muted)}
 .readout dd{margin:3px 0 0;font:500 .92rem/1.3 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
 .plant-note{margin:10px 0 0;font-size:.85rem;line-height:1.5;color:var(--muted)}
-@media (max-width:480px){.readout dd{font-size:.78rem}}
 
 /* ---- bandeau défilant ---- */
 .marquee{overflow:hidden;padding-block:20px;border-block:1px solid var(--line);background:var(--bg-2)}
@@ -269,7 +337,7 @@ section[id]{scroll-margin-top:calc(var(--headh) - 1px)}
 .rail-fill{position:absolute;inset:0;background:var(--accent);transform-origin:top}
 .rail-spark{display:none;position:absolute;left:50%;top:0;width:10px;height:10px;margin:-5px 0 0 -5px;will-change:transform;border-radius:50%;background:var(--accent-hi)}
 .motion .rail-spark{display:block}
-.project{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,64px);padding-block:clamp(40px,6vw,80px);border-top:1px solid var(--line)}
+.project{scroll-margin-top:calc(var(--headh) + 16px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,64px);padding-block:clamp(40px,6vw,80px);border-top:1px solid var(--line)}
 .rail + .project{padding-top:8px;border-top:0}
 .p-group{margin:0;padding-top:clamp(40px,6vw,72px);border-top:1px solid var(--line-2);font:600 1.25rem/1.3 var(--display);color:var(--accent)}
 .rail + .p-group{padding-top:0;border-top:0}
@@ -420,23 +488,22 @@ textarea.input{min-height:150px;resize:vertical}
 .lb-next{right:clamp(8px,2vw,24px)}
 
 /* ---- états d'entrée (seulement si GSAP est actif) ---- */
-.motion .hero-title,.motion .hero [data-intro],.motion .plant{opacity:0}
-.motion .plant .wire{stroke-dasharray:1;stroke-dashoffset:1}
+.motion .hero-title,.motion [data-intro]{opacity:0}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   /* on coupe les déplacements, on garde les changements de couleur qui signalent un état */
-  .marquee-track,.plant-svg .sun-rays,.sent.anim .sent-check circle,.sent.anim .sent-check path{animation:none}
+  .marquee-track,.world .ticks,.still .ticks,.sent.anim .sent-check circle,.sent.anim .sent-check path{animation:none}
   .btn:active,.zoom:hover img,.terms li:hover .screw{transform:none}
 }
 
 /* ---- impression ---- */
 @media print{
   :root{--bg:#fff;--bg-2:#fff;--surface:#fff;--ink:#000;--ink-2:#222;--muted:#333;--dim:#555;--line:#ccc;--line-2:#bbb;--accent:#a85500}
-  .topbar,.bg,.marquee,.plant,.menu,.lb,.form,.sent,.copy,.cta,.skip,.rail,.tl-rail,.p-node{display:none!important}
+  .topbar,.bg,.marquee,.world,.still,.veil,.stops,.irr,.menu,.lb,.form,.sent,.copy,.cta,.skip,.rail,.tl-rail,.p-node{display:none!important}
   .sec{padding-block:20px}
-  .hero{padding-top:0}
-  .hero-grid{display:block}
+  .motion .story,.motion .stage{position:static;height:auto}
+  .motion .panel{position:static;width:auto;opacity:1!important;visibility:visible!important}
   .p-info{position:static}
   .project{break-inside:avoid}
   .projects,.timeline{padding-left:0}
@@ -486,10 +553,335 @@ textarea.input{min-height:150px;resize:vertical}
 
 <main id="contenu">
 
-<section class="hero" id="profil">
-  <div class="wrap">
-    <div class="hero-grid">
-      <div class="hero-copy">
+<section class="story" id="profil">
+  <div class="stage">
+    <svg id="world" class="world" viewBox="-700 0 1400 5000" role="img" aria-labelledby="worldTitle" focusable="false">
+<title id="worldTitle" data-en="The path of the current: sun, photovoltaic modules, DC box, DC bus with battery and inverter, meter and grid">Le trajet du courant : soleil, modules photovoltaïques, coffret DC, bus continu avec batterie et onduleur, compteur et réseau</title>
+<defs>
+<radialGradient id="gSun">
+<stop offset="0" stop-color="#ffa12e" stop-opacity=".55"/>
+<stop offset=".45" stop-color="#ffa12e" stop-opacity=".2"/>
+<stop offset="1" stop-color="#ffa12e" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="gDisc" cx=".42" cy=".36" r=".75">
+<stop offset="0" stop-color="#fff1d6"/>
+<stop offset=".45" stop-color="#ffc266"/>
+<stop offset="1" stop-color="#ff951a"/>
+</radialGradient>
+<linearGradient id="gBeam" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#ffa12e" stop-opacity=".22"/>
+<stop offset="1" stop-color="#ffa12e" stop-opacity=".03"/>
+</linearGradient>
+<linearGradient id="gCell" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#25587f"/>
+<stop offset="1" stop-color="#143551"/>
+</linearGradient>
+<pattern id="cell" width="26.667" height="24.6" patternUnits="userSpaceOnUse">
+<path d="M4 1h18.6l3 3v16.6l-3 3H4l-3-3V4Z" fill="url(#gCell)"/>
+<path d="M9 1v22.6M17.7 1v22.6" stroke="#7fa9c6" stroke-width=".8" opacity=".6"/>
+</pattern>
+<clipPath id="cArr">
+<rect x="-272" y="-266" width="544" height="532"/>
+</clipPath>
+<clipPath id="cHead">
+<rect id="head" x="-900" y="0" width="1800" height="5200"/>
+</clipPath>
+<clipPath id="cOut">
+<path d="M-900 0H900V2306H-900ZM-900 2444H900V2504H-900ZM-900 2654H900V5200H-900Z"/>
+</clipPath>
+</defs>
+<g id="scene">
+<g id="sc1">
+<circle cx="0" cy="430" r="330" fill="url(#gSun)" opacity=".5"/>
+<circle class="arc" cx="0" cy="430" r="205"/>
+<circle class="arc" cx="0" cy="430" r="262"/>
+<circle class="ticks" cx="0" cy="430" r="270"/>
+<circle class="arc far" cx="0" cy="430" r="345"/>
+<path class="rays" d="M172.0 430.0L214.0 430.0M169.4 459.9L193.0 464.0M161.6 488.8L201.1 503.2M149.0 516.0L169.7 528.0M131.8 540.6L163.9 567.6M110.6 561.8L126.0 580.1M86.0 579.0L107.0 615.3M58.8 591.6L67.0 614.2M29.9 599.4L37.2 640.7M0.0 602.0L0.0 626.0M-29.9 599.4L-37.2 640.7M-58.8 591.6L-67.0 614.2M-86.0 579.0L-107.0 615.3M-110.6 561.8L-126.0 580.1M-131.8 540.6L-163.9 567.6M-149.0 516.0L-169.7 528.0M-161.6 488.8L-201.1 503.2M-169.4 459.9L-193.0 464.0M-172.0 430.0L-214.0 430.0M-169.4 400.1L-193.0 396.0M-161.6 371.2L-201.1 356.8M-149.0 344.0L-169.7 332.0M-131.8 319.4L-163.9 292.4M-110.6 298.2L-126.0 279.9M-86.0 281.0L-107.0 244.7M-58.8 268.4L-67.0 245.8M-29.9 260.6L-37.2 219.3M-0.0 258.0L-0.0 234.0M29.9 260.6L37.2 219.3M58.8 268.4L67.0 245.8M86.0 281.0L107.0 244.7M110.6 298.2L126.0 279.9M131.8 319.4L163.9 292.4M149.0 344.0L169.7 332.0M161.6 371.2L201.1 356.8M169.4 400.1L193.0 396.0"/>
+<circle cx="0" cy="430" r="150" fill="url(#gDisc)"/>
+</g>
+<path d="M-130 505 -292 1286H292L130 505Z" fill="url(#gBeam)"/>
+<path class="ground" d="M-330 1812H330"/>
+<path class="hatch" d="M-330 1822H330"/>
+<path class="leg" d="M-190 1660V1812M190 1660V1812M-190 1812 -120 1690M190 1812 120 1690"/>
+<path class="cu cp" d="M-26 1700V2205"/>
+<path class="cu cm" d="M26 1700V2205"/>
+<g transform="matrix(1 0 -.16 .8 0 1500)">
+<rect x="-277.0" y="-254.0" width="554" height="538" rx="5" fill="#070b0d"/>
+<rect x="-272.0" y="-266.0" width="176" height="262" rx="4" fill="#0a1c2b"/>
+<rect x="0" y="0" width="160" height="246" fill="url(#cell)" transform="translate(-264.0 -258.0)" />
+<rect class="lit" x="-264.0" y="-258.0" width="160" height="246"/>
+<rect x="-270.0" y="-264.0" width="172" height="258" rx="3" fill="none" stroke="#b7c6cf" stroke-width="4"/>
+<rect x="-88.0" y="-266.0" width="176" height="262" rx="4" fill="#0a1c2b"/>
+<rect x="0" y="0" width="160" height="246" fill="url(#cell)" transform="translate(-80.0 -258.0)" />
+<rect class="lit" x="-80.0" y="-258.0" width="160" height="246"/>
+<rect x="-86.0" y="-264.0" width="172" height="258" rx="3" fill="none" stroke="#b7c6cf" stroke-width="4"/>
+<rect x="96.0" y="-266.0" width="176" height="262" rx="4" fill="#0a1c2b"/>
+<rect x="0" y="0" width="160" height="246" fill="url(#cell)" transform="translate(104.0 -258.0)" />
+<rect class="lit" x="104.0" y="-258.0" width="160" height="246"/>
+<rect x="98.0" y="-264.0" width="172" height="258" rx="3" fill="none" stroke="#b7c6cf" stroke-width="4"/>
+<rect x="-272.0" y="4.0" width="176" height="262" rx="4" fill="#0a1c2b"/>
+<rect x="0" y="0" width="160" height="246" fill="url(#cell)" transform="translate(-264.0 12.0)" />
+<rect class="lit" x="-264.0" y="12.0" width="160" height="246"/>
+<rect x="-270.0" y="6.0" width="172" height="258" rx="3" fill="none" stroke="#b7c6cf" stroke-width="4"/>
+<rect x="-88.0" y="4.0" width="176" height="262" rx="4" fill="#0a1c2b"/>
+<rect x="0" y="0" width="160" height="246" fill="url(#cell)" transform="translate(-80.0 12.0)" />
+<rect class="lit" x="-80.0" y="12.0" width="160" height="246"/>
+<rect x="-86.0" y="6.0" width="172" height="258" rx="3" fill="none" stroke="#b7c6cf" stroke-width="4"/>
+<rect x="96.0" y="4.0" width="176" height="262" rx="4" fill="#0a1c2b"/>
+<rect x="0" y="0" width="160" height="246" fill="url(#cell)" transform="translate(104.0 12.0)" />
+<rect class="lit" x="104.0" y="12.0" width="160" height="246"/>
+<rect x="98.0" y="6.0" width="172" height="258" rx="3" fill="none" stroke="#b7c6cf" stroke-width="4"/>
+<g clip-path="url(#cArr)">
+<path id="shine" d="M-420 -290H-300L-420 290H-540Z" fill="#fff" opacity=".13"/>
+</g>
+</g>
+<rect x="-35" y="1868" width="18" height="64" rx="5" fill="#1a252b" stroke="#a9bcc7" stroke-width="2"/>
+<path d="M-35 1900h18" stroke="#ff8370" stroke-width="5"/>
+<rect x="17" y="1868" width="18" height="64" rx="5" fill="#1a252b" stroke="#a9bcc7" stroke-width="2"/>
+<path d="M17 1900h18" stroke="#5db7ea" stroke-width="5"/>
+<text class="wl pl" x="-48" y="1908" text-anchor="end">+</text>
+<text class="wl mi" x="48" y="1908">−</text>
+<path class="door" d="M212 2222 300 2196V2806L212 2778Z"/>
+<path class="door-l" d="M286 2470v52"/>
+<rect x="-212" y="2222" width="424" height="556" rx="12" fill="#16222a" stroke="#a9bcc7" stroke-width="3"/>
+<rect x="-188" y="2246" width="376" height="508" rx="4" fill="#0b1216" stroke="#33464f" stroke-width="2"/>
+<rect x="-41" y="2198" width="30" height="26" rx="4" fill="#33464f" stroke="#a9bcc7" stroke-width="2"/>
+<rect x="-41" y="2776" width="30" height="26" rx="4" fill="#33464f" stroke="#a9bcc7" stroke-width="2"/>
+<rect x="11" y="2198" width="30" height="26" rx="4" fill="#33464f" stroke="#a9bcc7" stroke-width="2"/>
+<rect x="11" y="2776" width="30" height="26" rx="4" fill="#33464f" stroke="#a9bcc7" stroke-width="2"/>
+<rect x="-176" y="2362" width="352" height="26" fill="#6f828d"/>
+<path d="M-168 2375H170" stroke="#0b1216" stroke-width="7" stroke-dasharray="16 12" stroke-linecap="butt"/>
+<rect x="-176" y="2566" width="352" height="26" fill="#6f828d"/>
+<path d="M-168 2579H170" stroke="#0b1216" stroke-width="7" stroke-dasharray="16 12" stroke-linecap="butt"/>
+<path class="cu cp" d="M-26 2205V2800"/>
+<path class="cu cm" d="M26 2205V2800"/>
+<g>
+<rect x="-51" y="2306" width="50" height="138" rx="4" fill="#d3dce1"/>
+<rect x="-45" y="2338" width="38" height="74" rx="4" fill="#aab8c0"/>
+<rect x="-35" y="2346" width="18" height="58" rx="3" fill="#f4f1e6" stroke="#6f828d" stroke-width="1.5"/>
+<path d="M-35 2356h18M-35 2394h18" stroke="#8d7440" stroke-width="7"/>
+<circle cx="-26" cy="2320" r="6" fill="#5b6d77"/>
+<circle cx="-26" cy="2430" r="6" fill="#5b6d77"/>
+</g>
+<g>
+<rect x="1" y="2306" width="50" height="138" rx="4" fill="#d3dce1"/>
+<rect x="7" y="2338" width="38" height="74" rx="4" fill="#aab8c0"/>
+<rect x="17" y="2346" width="18" height="58" rx="3" fill="#f4f1e6" stroke="#6f828d" stroke-width="1.5"/>
+<path d="M17 2356h18M17 2394h18" stroke="#8d7440" stroke-width="7"/>
+<circle cx="26" cy="2320" r="6" fill="#5b6d77"/>
+<circle cx="26" cy="2430" r="6" fill="#5b6d77"/>
+</g>
+<rect x="-80" y="2504" width="160" height="150" rx="5" fill="#d3dce1"/>
+<path d="M-80 2528H80M-80 2630H80" stroke="#aab8c0" stroke-width="2"/>
+<circle cx="-26" cy="2516" r="6" fill="#5b6d77"/>
+<circle cx="-26" cy="2642" r="6" fill="#5b6d77"/>
+<circle cx="26" cy="2516" r="6" fill="#5b6d77"/>
+<circle cx="26" cy="2642" r="6" fill="#5b6d77"/>
+<circle cx="0" cy="2579" r="44" fill="#ffcf3f"/>
+<g id="knob">
+<circle cx="0" cy="2579" r="34" fill="#c4372a"/>
+<rect x="-10" y="2539" width="20" height="80" rx="7" fill="#e5574a"/>
+<path d="M0 2546v16" stroke="#fff" stroke-width="4"/>
+</g>
+<text class="dk" x="0" y="2534" text-anchor="middle">I</text>
+<text class="dk" x="56" y="2585" text-anchor="middle">O</text>
+<text class="wl tag" x="-90" y="2350" text-anchor="end">-F1</text>
+<text class="wl tag" x="-94" y="2554" text-anchor="end">-Q1</text>
+<text class="wl" x="-212" y="2206" data-en="DC BOX">COFFRET DC</text>
+<path d="M150 2262 172 2300H128Z" fill="#ffcf3f"/>
+<path d="M152 2272l-7 13h9l-6 12" fill="none" stroke="#1b1003" stroke-width="3"/>
+<rect x="120" y="2696" width="18" height="36" rx="2" fill="#6fae4b"/>
+<path d="M129 2696v36" stroke="#ffd84a" stroke-width="5"/>
+<rect x="142" y="2696" width="18" height="36" rx="2" fill="#6fae4b"/>
+<path d="M151 2696v36" stroke="#ffd84a" stroke-width="5"/>
+<path d="M138 2730V2744H196" fill="none" stroke="#6fae4b" stroke-width="6"/>
+<circle cx="198" cy="2744" r="7" fill="#dfe7ea"/>
+<text class="wl sm" x="140" y="2684" text-anchor="middle">PE</text>
+<path class="cu cp" d="M-26 2800V3170"/>
+<path class="cu cm" d="M26 2800V3170"/>
+<path class="cu cm" d="M26 3170V3232"/>
+<path class="cu cp" d="M-26 3170V3186"/>
+<rect x="-296" y="3180" width="592" height="16" rx="2" fill="#c98a4a"/>
+<rect x="-296" y="3180" width="592" height="4" fill="#eebb82"/>
+<rect x="-296" y="3226" width="592" height="16" rx="2" fill="#c98a4a"/>
+<rect x="-296" y="3226" width="592" height="4" fill="#eebb82"/>
+<rect x="-286" y="3166" width="22" height="92" rx="4" fill="#33464f" stroke="#6f828d" stroke-width="2"/>
+<rect x="264" y="3166" width="22" height="92" rx="4" fill="#33464f" stroke="#6f828d" stroke-width="2"/>
+<text class="wl" x="290" y="3152" text-anchor="end" data-en="DC BUS">BUS DC</text>
+<path class="cu cm" d="M26 3170V3234"/>
+<path class="cu cp" d="M-216 3188V3310M-26 3188V3310"/>
+<path class="cu cm" d="M-164 3234V3310M26 3234V3310"/>
+<path class="cu cp" d="M-216 3400V3476"/>
+<path class="cu cm" d="M-164 3400V3476"/>
+<circle cx="-26" cy="3188" r="8" fill="#dfe7ea" stroke="#5b6d77" stroke-width="2"/>
+<circle cx="26" cy="3234" r="8" fill="#dfe7ea" stroke="#5b6d77" stroke-width="2"/>
+<circle cx="-216" cy="3188" r="8" fill="#dfe7ea" stroke="#5b6d77" stroke-width="2"/>
+<circle cx="-164" cy="3234" r="8" fill="#dfe7ea" stroke="#5b6d77" stroke-width="2"/>
+<rect class="box" x="-256" y="3310" width="132" height="92" rx="8"/>
+<path class="sy" d="M-256 3402-124 3310M-242 3330h26M-242 3339h26M-166 3376h26M-166 3385h26"/>
+<rect class="box" x="-262" y="3476" width="144" height="292" rx="10"/>
+<rect x="-250" y="3492" width="120" height="44" rx="4" fill="#0b1216" stroke="#4b6272" stroke-width="2"/>
+<path d="M-240 3504h40M-240 3514h40M-240 3524h40" stroke="#33464f" stroke-width="3"/>
+<circle cx="-146" cy="3514" r="5" fill="#5db7ea"/>
+<rect x="-250" y="3546" width="120" height="44" rx="4" fill="#0b1216" stroke="#4b6272" stroke-width="2"/>
+<path d="M-240 3558h40M-240 3568h40M-240 3578h40" stroke="#33464f" stroke-width="3"/>
+<circle cx="-146" cy="3568" r="5" fill="#5db7ea"/>
+<rect x="-250" y="3600" width="120" height="44" rx="4" fill="#0b1216" stroke="#4b6272" stroke-width="2"/>
+<path d="M-240 3612h40M-240 3622h40M-240 3632h40" stroke="#33464f" stroke-width="3"/>
+<circle cx="-146" cy="3622" r="5" fill="#5db7ea"/>
+<rect x="-250" y="3654" width="120" height="44" rx="4" fill="#0b1216" stroke="#4b6272" stroke-width="2"/>
+<path d="M-240 3666h40M-240 3676h40M-240 3686h40" stroke="#33464f" stroke-width="3"/>
+<circle cx="-146" cy="3676" r="5" fill="#5db7ea"/>
+<rect x="-250" y="3712" width="120" height="38" rx="4" fill="#0b1216" stroke="#a9bcc7" stroke-width="2"/>
+<rect id="socBar" x="-246" y="3716" width="112" height="30" rx="2" fill="#5db7ea"/>
+<text class="wl" x="-190" y="3794" text-anchor="middle" data-en="STORAGE">STOCKAGE</text>
+<rect class="box" x="-96" y="3310" width="192" height="270" rx="12"/>
+<path d="M-96 3540H96" stroke="#4b6272" stroke-width="2"/>
+<path d="M-78 3560H80" stroke="#4b6272" stroke-width="18" stroke-dasharray="4 7"/>
+<rect x="-70" y="3336" width="140" height="76" rx="6" fill="#06100f" stroke="#4b6272" stroke-width="2"/>
+<path d="M-60 3374H60" stroke="#24404a" stroke-width="1.5"/>
+<path class="sine" d="M-60 3374L-57 3367.2L-54 3361.1L-51 3356.2L-48 3353.1L-45 3352.0L-42 3353.1L-39 3356.2L-36 3361.1L-33 3367.2L-30 3374.0L-27 3380.8L-24 3386.9L-21 3391.8L-18 3394.9L-15 3396.0L-12 3394.9L-9 3391.8L-6 3386.9L-3 3380.8L0 3374.0L3 3367.2L6 3361.1L9 3356.2L12 3353.1L15 3352.0L18 3353.1L21 3356.2L24 3361.1L27 3367.2L30 3374.0L33 3380.8L36 3386.9L39 3391.8L42 3394.9L45 3396.0L48 3394.9L51 3391.8L54 3386.9L57 3380.8L60 3374.0"/>
+<path class="sy" d="M-44 3520 44 3440M-40 3456h26M-40 3465h26M12 3506q7-11 14 0t14 0"/>
+<rect x="-54" y="3432" width="108" height="96" rx="4" fill="none" stroke="#6f828d" stroke-width="2"/>
+<text class="wl" x="112" y="3450" data-en="INVERTER">ONDULEUR</text>
+<text class="wl sm" x="112" y="3476">DC → AC</text>
+<path class="cu ca" d="M-26 3580V4126"/>
+<path class="cu cn" d="M26 3580V4126"/>
+<path d="M-1500 4700L-1200 4655L-980 4690L-760 4600L-600 4632L-430 4520L-300 4560L-150 4470L-40 4455L90 4500L210 4490L380 4585L560 4560L760 4650L1000 4620L1250 4690L1500 4660L1500 5400H-1500Z" fill="#101b21"/>
+<path d="M-1500 4790L-1100 4740L-800 4775L-560 4715L-330 4760L-120 4720L120 4745L340 4700L600 4765L900 4725L1200 4780L1500 4750L1500 5400H-1500Z" fill="#0d161b"/>
+<path class="line" d="M-184 4510Q-330 4630 -470 4664"/>
+<path class="line thin" d="M-470 4664Q-600 4730 -760 4690"/>
+<path class="line" d="M-134 4430Q-330 4550 -470 4636"/>
+<path class="line thin" d="M-470 4636Q-600 4730 -760 4690"/>
+<path class="line" d="M134 4430Q330 4550 470 4636"/>
+<path class="line thin" d="M470 4636Q600 4730 760 4690"/>
+<path class="line" d="M184 4510Q330 4630 470 4664"/>
+<path class="line thin" d="M470 4664Q600 4730 760 4690"/>
+<g class="py small" transform="translate(-480 4790) scale(0.36)">
+<path d="M-70 0-20-300-12-470H12L20-300 70 0M-61-55H61M-52-110H52M-43-165H43M-33-222H33M-61-55 52-110M61-55-52-110M-52-110 43-165M52-110-43-165M-43-165 33-222M43-165-33-222M-33-222 20-300M33-222-20-300M-20-300 17-360M20-300-17-360M-17-360 14-420M17-360-14-420M-70 0 61-55M70 0-61-55"/>
+<path d="M-190-330 0-362 190-330M-190-330H190M-140-410 0-442 140-410M-140-410H140"/>
+<path class="iso" d="M-184-330v26M184-330v26M-134-410v26M134-410v26"/>
+</g>
+<g class="py small" transform="translate(480 4790) scale(0.36)">
+<path d="M-70 0-20-300-12-470H12L20-300 70 0M-61-55H61M-52-110H52M-43-165H43M-33-222H33M-61-55 52-110M61-55-52-110M-52-110 43-165M52-110-43-165M-43-165 33-222M43-165-33-222M-33-222 20-300M33-222-20-300M-20-300 17-360M20-300-17-360M-17-360 14-420M17-360-14-420M-70 0 61-55M70 0-61-55"/>
+<path d="M-190-330 0-362 190-330M-190-330H190M-140-410 0-442 140-410M-140-410H140"/>
+<path class="iso" d="M-184-330v26M184-330v26M-134-410v26M134-410v26"/>
+</g>
+<g class="py small" transform="translate(-770 4785) scale(0.24)">
+<path d="M-70 0-20-300-12-470H12L20-300 70 0M-61-55H61M-52-110H52M-43-165H43M-33-222H33M-61-55 52-110M61-55-52-110M-52-110 43-165M52-110-43-165M-43-165 33-222M43-165-33-222M-33-222 20-300M33-222-20-300M-20-300 17-360M20-300-17-360M-17-360 14-420M17-360-14-420M-70 0 61-55M70 0-61-55"/>
+<path d="M-190-330 0-362 190-330M-190-330H190M-140-410 0-442 140-410M-140-410H140"/>
+<path class="iso" d="M-184-330v26M184-330v26M-134-410v26M134-410v26"/>
+</g>
+<g class="py small" transform="translate(770 4785) scale(0.24)">
+<path d="M-70 0-20-300-12-470H12L20-300 70 0M-61-55H61M-52-110H52M-43-165H43M-33-222H33M-61-55 52-110M61-55-52-110M-52-110 43-165M52-110-43-165M-43-165 33-222M43-165-33-222M-33-222 20-300M33-222-20-300M-20-300 17-360M20-300-17-360M-17-360 14-420M17-360-14-420M-70 0 61-55M70 0-61-55"/>
+<path d="M-190-330 0-362 190-330M-190-330H190M-140-410 0-442 140-410M-140-410H140"/>
+<path class="iso" d="M-184-330v26M184-330v26M-134-410v26M134-410v26"/>
+</g>
+<g class="py" transform="translate(0 4815) scale(1)">
+<path d="M-70 0-20-300-12-470H12L20-300 70 0M-61-55H61M-52-110H52M-43-165H43M-33-222H33M-61-55 52-110M61-55-52-110M-52-110 43-165M52-110-43-165M-43-165 33-222M43-165-33-222M-33-222 20-300M33-222-20-300M-20-300 17-360M20-300-17-360M-17-360 14-420M17-360-14-420M-70 0 61-55M70 0-61-55"/>
+<path d="M-190-330 0-362 190-330M-190-330H190M-140-410 0-442 140-410M-140-410H140"/>
+<path class="iso" d="M-184-330v26M184-330v26M-134-410v26M134-410v26"/>
+</g>
+<path class="cu ca" d="M-26 4256C-26 4340-134 4330-134 4424"/>
+<path class="cu cn" d="M26 4256C26 4340 134 4330 134 4424"/>
+<rect class="box" x="-66" y="4124" width="132" height="134" rx="10"/>
+<rect x="-48" y="4144" width="96" height="40" rx="3" fill="#06100f" stroke="#4b6272" stroke-width="2"/>
+<text class="wl" x="0" y="4172" text-anchor="middle">kWh</text>
+<circle cx="0" cy="4220" r="16" fill="none" stroke="#6f828d" stroke-width="3"/>
+<circle class="led" cx="0" cy="4220" r="6"/>
+<text class="wl" x="84" y="4196" data-en="METER">COMPTAGE</text>
+<path d="M-1500 4812Q0 4796 1500 4812V5400H-1500Z" fill="#0a1013"/>
+<g transform="translate(-300 4822) scale(1)">
+<path d="M-30 0V-34L0-58 30-34V0Z" fill="#17242b" stroke="#33464f" stroke-width="2"/>
+<path class="win" d="M-18-26h12v13h-12zM7-26h12v13H7z"/>
+</g>
+<g transform="translate(-236 4822) scale(0.8)">
+<path d="M-30 0V-34L0-58 30-34V0Z" fill="#17242b" stroke="#33464f" stroke-width="2"/>
+<path class="win" d="M-18-26h12v13h-12zM7-26h12v13H7z"/>
+</g>
+<g transform="translate(-420 4822) scale(0.9)">
+<path d="M-30 0V-34L0-58 30-34V0Z" fill="#17242b" stroke="#33464f" stroke-width="2"/>
+<path class="win" d="M-18-26h12v13h-12zM7-26h12v13H7z"/>
+</g>
+<g transform="translate(236 4822) scale(0.95)">
+<path d="M-30 0V-34L0-58 30-34V0Z" fill="#17242b" stroke="#33464f" stroke-width="2"/>
+<path class="win" d="M-18-26h12v13h-12zM7-26h12v13H7z"/>
+</g>
+<g transform="translate(306 4822) scale(0.75)">
+<path d="M-30 0V-34L0-58 30-34V0Z" fill="#17242b" stroke="#33464f" stroke-width="2"/>
+<path class="win" d="M-18-26h12v13h-12zM7-26h12v13H7z"/>
+</g>
+<g transform="translate(400 4822) scale(1)">
+<path d="M-30 0V-34L0-58 30-34V0Z" fill="#17242b" stroke="#33464f" stroke-width="2"/>
+<path class="win" d="M-18-26h12v13h-12zM7-26h12v13H7z"/>
+</g>
+<g transform="translate(-560 4822) scale(0.7)">
+<path d="M-30 0V-34L0-58 30-34V0Z" fill="#17242b" stroke="#33464f" stroke-width="2"/>
+<path class="win" d="M-18-26h12v13h-12zM7-26h12v13H7z"/>
+</g>
+<g transform="translate(560 4822) scale(0.8)">
+<path d="M-30 0V-34L0-58 30-34V0Z" fill="#17242b" stroke="#33464f" stroke-width="2"/>
+<path class="win" d="M-18-26h12v13h-12zM7-26h12v13H7z"/>
+</g>
+<g clip-path="url(#cOut)">
+<g clip-path="url(#cHead)">
+<g id="gRay" class="flow on">
+<path class="fl sunray" d="M-105 570L-210 1282"/>
+<path class="fl sunray" d="M-84 576L-168 1282"/>
+<path class="fl sunray" d="M-63 582L-126 1282"/>
+<path class="fl sunray" d="M-42 588L-84 1282"/>
+<path class="fl sunray" d="M-21 594L-42 1282"/>
+<path class="fl sunray" d="M0 600L0 1282"/>
+<path class="fl sunray" d="M21 594L42 1282"/>
+<path class="fl sunray" d="M42 588L84 1282"/>
+<path class="fl sunray" d="M63 582L126 1282"/>
+<path class="fl sunray" d="M84 576L168 1282"/>
+<path class="fl sunray" d="M105 570L210 1282"/>
+</g>
+<g id="gPV" class="flow on">
+<path class="hal" d="M-26 1700V3186"/>
+<path class="fl" d="M-26 1700V3186"/>
+<path class="hal ret" d="M26 3232V1700"/>
+<path class="fl ret" d="M26 3232V1700"/>
+</g>
+<g id="gInv" class="flow on">
+<path class="hal" d="M-26 3190V3310"/>
+<path class="fl" d="M-26 3190V3310"/>
+<path class="hal ret" d="M26 3310V3236"/>
+<path class="fl ret" d="M26 3310V3236"/>
+</g>
+<g id="gBat" class="flow on">
+<path class="hal" d="M-26 3188H-216V3310M-216 3400V3476"/>
+<path class="fl" d="M-26 3188H-216V3310M-216 3400V3476"/>
+<path class="hal ret" d="M-164 3476V3400M-164 3310V3234H26"/>
+<path class="fl ret" d="M-164 3476V3400M-164 3310V3234H26"/>
+</g>
+<g id="gAC" class="flow on">
+<path class="hal" d="M-26 3580V4126"/>
+<path class="fl" d="M-26 3580V4126"/>
+<path class="hal" d="M26 3580V4126"/>
+<path class="fl" d="M26 3580V4126"/>
+<path class="hal" d="M-26 4256C-26 4340-134 4330-134 4424"/>
+<path class="fl" d="M-26 4256C-26 4340-134 4330-134 4424"/>
+<path class="hal" d="M26 4256C26 4340 134 4330 134 4424"/>
+<path class="fl" d="M26 4256C26 4340 134 4330 134 4424"/>
+<path class="hal thinf" d="M-184 4510Q-330 4630 -470 4664"/>
+<path class="fl thinf" d="M-184 4510Q-330 4630 -470 4664"/>
+<path class="hal thinf" d="M-134 4430Q-330 4550 -470 4636"/>
+<path class="fl thinf" d="M-134 4430Q-330 4550 -470 4636"/>
+<path class="hal thinf" d="M134 4430Q330 4550 470 4636"/>
+<path class="fl thinf" d="M134 4430Q330 4550 470 4636"/>
+<path class="hal thinf" d="M184 4510Q330 4630 470 4664"/>
+<path class="fl thinf" d="M184 4510Q330 4630 470 4664"/>
+</g>
+</g>
+</g>
+</g>
+</svg>
+    <div class="veil" aria-hidden="true"></div>
+    <div class="panels wrap">
+      <div class="panel panel-1">
         <h1 class="hero-title" aria-label="Nathan Mourat">
           <span class="line" aria-hidden="true"><span class="word">Nathan</span></span>
           <span class="line" aria-hidden="true"><span class="word">Mourat</span><span class="word dot">.</span></span>
@@ -502,130 +894,60 @@ textarea.input{min-height:150px;resize:vertical}
           <a class="btn" href="#contact" data-en="Get in touch">Me contacter</a>
           <a class="btn" href="CV_Nathan_Mourat_FR.pdf" data-en-href="CV_Nathan_Mourat_EN.pdf" download><span data-en="Download my CV">Télécharger mon CV</span><svg class="ico" aria-hidden="true"><use href="#i-down"/></svg></a>
         </div>
-        <p class="lead" data-intro data-en="After a BUT GEII degree majoring in Automation and Industrial Computing at IUT de Nantes, I am now in the first year of an Energy master's in Saint-Denis, La Réunion. I come from the control cabinet: schematics, wiring, PLCs, drives and HMIs. I am now moving towards solar, direct-current networks and storage.">
-          Après un BUT GEII spécialité Automatisme et informatique industrielle à l'IUT de Nantes,
-          je poursuis en Master 1 Énergie à Saint-Denis de La Réunion. Je viens de l'armoire électrique :
-          schéma, câblage, automate, variateur, IHM. Je m'oriente aujourd'hui vers le solaire,
-          les réseaux en courant continu et le stockage.
-        </p>
+        <svg class="still" viewBox="-360 80 720 700" aria-hidden="true"><use href="#scene"/></svg>
       </div>
 
-      <div class="plant" role="group" aria-label="Démonstration interactive : installation photovoltaïque avec stockage" data-en-label="Interactive demo: photovoltaic installation with storage">
-        <div class="plant-head" aria-hidden="true"><span data-en="Folio 01 — Principle diagram">Folio 01 — Schéma de principe</span><span data-en="PV + storage · rev. 2027">PV + stockage · rév. 2027</span></div>
-        <svg id="plantSvg" class="plant-svg" viewBox="0 0 520 400" role="img" aria-labelledby="plantTitle" focusable="false">
-          <title id="plantTitle" data-en="Animated principle diagram: PV string, DC box, DC bus, inverter, battery storage and grid">Schéma de principe animé : chaîne photovoltaïque, coffret DC, bus continu, onduleur, stockage par batterie et réseau</title>
-          <defs>
-            <filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="520" height="400">
-              <feGaussianBlur stdDeviation="2.2" result="b"/>
-              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-            <linearGradient id="cellGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stop-color="#1f4c70"/><stop offset="1" stop-color="#0f2537"/>
-            </linearGradient>
-            <symbol id="pvmod" viewBox="0 0 30 46">
-              <rect x=".5" y=".5" width="29" height="45" rx="1.5" fill="url(#cellGrad)" stroke="#6b9bbd" stroke-width="1"/>
-              <path d="M10 1v44M20 1v44M1 12h28M1 23h28M1 34h28" fill="none" stroke="#3d6d92" stroke-width=".7"/>
-            </symbol>
-          </defs>
+      <div class="panel">
+        <h2 data-en="Light becomes current">La lumière devient courant</h2>
+        <p data-en="Six 400 Wp modules in series. The more sunlight they receive, the more power they supply.">Six modules de 400 Wc en série. Plus ils reçoivent de soleil, plus ils fournissent de puissance.</p>
+        <dl class="readout">
+          <div><dt data-en="Irradiance G">Éclairement G</dt><dd id="outG1">800 W/m²</dd></div>
+          <div><dt data-en="PV power">Puissance PV</dt><dd id="outP1">≈ 1,92 kW</dd></div>
+        </dl>
+        <p class="fine" data-en="Illustrative demo: P ≈ Pp × G / 1000 (STC, no losses or temperature effect). MPPT converter not shown.">Démo illustrative : P ≈ Pc × G / 1000 (STC, sans pertes ni effet de température). Convertisseur MPPT non représenté.</p>
+        <svg class="still" viewBox="-360 1220 720 740" aria-hidden="true"><use href="#scene"/></svg>
+      </div>
 
-          <!-- soleil -->
-          <g class="cmp"><g class="sun">
-            <circle class="sun-halo" cx="52" cy="50" r="24"/>
-            <path class="sun-rays" d="M52 22V15M52 78v7M24 50h-7M80 50h7M32.2 30.2l-5-5M71.8 69.8l5 5M32.2 69.8l-5 5M71.8 30.2l5-5"/>
-            <circle class="sun-core" cx="52" cy="50" r="15"/>
-          </g></g>
+      <div class="panel">
+        <h2 data-en="Protect, then isolate">Protéger, puis isoler</h2>
+        <p data-en="In the DC box, fuse -F1 breaks the circuit on overcurrent. Switch-disconnector -Q1 isolates the string so that work can be done on the installation.">Dans le coffret DC, le fusible -F1 coupe en cas de surintensité. L'interrupteur-sectionneur -Q1 isole la chaîne pour intervenir sur l'installation.</p>
+        <p data-en="Schematics, wiring, marking: this is where I come from.">Schéma, câblage, repérage : c'est de là que je viens.</p>
+        <svg class="still" viewBox="-360 2160 720 680" aria-hidden="true"><use href="#scene"/></svg>
+      </div>
 
-          <!-- conducteurs -->
-          <path class="wire" pathLength="1" d="M148 53h6M184 53h6M220 53h6M256 53h6M292 53h6"/>
-          <path class="wire" pathLength="1" d="M328 53H352V112"/>
-          <path class="wire" pathLength="1" d="M352 188V220"/>
-          <path class="wire bus" pathLength="1" d="M352 220H150"/>
-          <path class="wire" pathLength="1" d="M260 220V248"/>
-          <path class="wire" pathLength="1" d="M150 220V248"/>
-          <path class="wire" pathLength="1" d="M150 296V316"/>
-          <path class="wire" pathLength="1" d="M260 296V360H404"/>
-          <path class="wire" pathLength="1" d="M440 360H466"/>
-
-          <!-- flux d'énergie -->
-          <path id="fPV" class="flow" d="M328 53H352V220"/>
-          <path id="fInv" class="flow" d="M352 220H260V248"/>
-          <path id="fBat" class="flow" d="M260 220H150V248M150 296V316"/>
-          <path id="fAC" class="flow" d="M260 296V360H404M440 360H466"/>
-
-          <!-- chaîne PV -->
-          <g class="cmp">
-            <use href="#pvmod" x="118" y="30" width="30" height="46"/>
-            <use href="#pvmod" x="154" y="30" width="30" height="46"/>
-            <use href="#pvmod" x="190" y="30" width="30" height="46"/>
-            <use href="#pvmod" x="226" y="30" width="30" height="46"/>
-            <use href="#pvmod" x="262" y="30" width="30" height="46"/>
-            <use href="#pvmod" x="298" y="30" width="30" height="46"/>
-          </g>
-          <text class="lbl" x="118" y="96" data-en="PV STRING · 6 × 400 Wp">CHAÎNE PV · 6 × 400 Wc</text>
-          <g class="cmp"><path class="sym" d="M346 92l12-7M346 99l12-7"/></g>
-
-          <!-- coffret DC : fusible -F1 et sectionneur -Q1 -->
-          <g class="cmp">
-            <rect class="encl" x="318" y="112" width="68" height="76" rx="2"/>
-            <path class="sym" d="M352 112V128M352 148V158M347 158H357M352 176V188"/>
-            <rect class="sym fillbox" x="347" y="128" width="10" height="20"/>
-            <path class="sym" d="M352 128V148"/>
-            <path id="blade" class="sym" d="M352 176V158"/>
-            <text class="tg" x="362" y="141">-F1</text>
-            <text class="tg" x="362" y="172">-Q1</text>
-          </g>
-          <text class="lbl" x="394" y="124" data-en="DC BOX">COFFRET DC</text>
-
-          <!-- bus continu -->
-          <circle class="cmp node" cx="260" cy="220" r="3.2"/>
-          <text class="lbl" x="160" y="210" data-en="DC BUS">BUS DC</text>
-
-          <!-- onduleur -->
-          <g class="cmp">
-            <rect class="sym fillbox" x="236" y="248" width="48" height="48" rx="2"/>
-            <path class="sym" d="M236 296L284 248M243 259h12M243 264h12M263 285q3-5 6 0t6 0"/>
-          </g>
-          <text class="lbl" x="292" y="275" data-en="INVERTER">ONDULEUR</text>
-
-          <!-- convertisseur DC/DC + batterie -->
-          <g class="cmp">
-            <rect class="sym fillbox" x="126" y="248" width="48" height="48" rx="2"/>
-            <path class="sym" d="M126 296L174 248M133 259h12M133 264h12M155 282h12M155 287h12"/>
-          </g>
-          <g class="cmp">
-            <path class="sym" d="M134 316h32M134 332h32"/>
-            <path class="sym thick" d="M141 324h18M141 340h18"/>
-            <rect class="soc-frame" x="102" y="314" width="12" height="40" rx="1.5"/>
-            <rect id="socFill" class="soc-fill" x="104.5" y="316.5" width="7" height="35"/>
-            <text class="tg mid" x="108" y="368">SOC</text>
-          </g>
-          <text class="lbl" x="176" y="331" data-en="STORAGE">STOCKAGE</text>
-
-          <!-- comptage + réseau -->
-          <g class="cmp">
-            <path class="sym" d="M326 366l6-12M333 366l6-12"/>
-            <rect class="sym fillbox" x="404" y="346" width="36" height="28" rx="2"/>
-            <text class="tg mid strong" x="422" y="363.5">kWh</text>
-          </g>
-          <g class="cmp">
-            <path class="sym" d="M466 380L478 296L490 380M469.5 356h17M472.5 334h11M469.5 356L483.5 334M486.5 356L472.5 334M462 312h32M466 302h24M463 312v6M493 312v6M467 302v6M489 302v6"/>
-          </g>
-          <text class="lbl mid" x="478" y="396" data-en="GRID">RÉSEAU</text>
-        </svg>
-        <div class="plant-ctrl">
-          <div class="irr">
-            <label for="irr" data-en="Irradiance">Ensoleillement</label>
-            <input type="range" id="irr" min="0" max="1000" step="50" value="800" aria-describedby="plantNote">
-          </div>
-          <dl class="readout" aria-live="off">
-            <div><dt>G</dt><dd id="outG">800 W/m²</dd></div>
-            <div><dt data-en="PV power">Puissance PV</dt><dd id="outP">≈ 1,92 kW</dd></div>
-            <div><dt data-en="Battery">Batterie</dt><dd id="outB">en charge · 62 %</dd></div>
-          </dl>
+      <div class="panel">
+        <h2 data-en="Store or feed the grid">Stocker ou alimenter</h2>
+        <p data-en="On the DC bus, part of the power charges the battery. The rest goes through the inverter. Bring the sunlight down to 0: the battery takes over.">Sur le bus DC, une partie de la puissance charge la batterie. Le reste passe par l'onduleur. Descendez l'ensoleillement à 0 : la batterie prend le relais.</p>
+        <div class="irr">
+          <label for="irr" data-en="Sunlight">Ensoleillement</label>
+          <input type="range" id="irr" min="0" max="1000" step="50" value="800">
         </div>
-        <p class="plant-note" id="plantNote" data-en="Illustrative demo — 6 × 400 Wp, P ≈ Pp × G / 1000 (STC, no losses or temperature effect). Slide down to 0 to see the battery take over.">Démo illustrative — 6 × 400 Wc, P ≈ Pc × G / 1000 (STC, sans pertes ni effet de température). Descendez le curseur à 0 pour voir la batterie prendre le relais.</p>
+        <dl class="readout">
+          <div><dt data-en="PV power">Puissance PV</dt><dd id="outP">≈ 1,92 kW</dd></div>
+          <div><dt data-en="Battery">Batterie</dt><dd id="outB">en charge · 62 %</dd></div>
+        </dl>
+        <svg class="still" viewBox="-360 3130 720 700" aria-hidden="true"><use href="#scene"/></svg>
+      </div>
+
+      <div class="panel">
+        <h2 data-en="All the way to the grid">Jusqu'au réseau</h2>
+        <p data-en="The current goes through the meter and joins the grid. What follows is my own path: here are my projects.">Le courant passe le compteur et rejoint le réseau. La suite, c'est mon parcours à moi : voici mes projets.</p>
+        <ul class="thumbs">
+          <li><a href="#p-bioreacteur"><img src="bioreacteur_champs.jpg" alt="" width="1600" height="698"><span data-en="CFD of a bioreactor">Bioréacteur en CFD</span></a></li>
+          <li><a href="#p-cablages"><img src="pupitre.jpg" alt="" width="1050" height="1400"><span data-en="Electrical wiring">Câblages électriques</span></a></li>
+          <li><a href="#p-tests"><img src="armoire2.jpg" alt="" width="1024" height="768"><span data-en="Bench testing">Essais au banc</span></a></li>
+          <li><a href="#p-prototypes"><img src="robot.jpg" alt="" width="1050" height="1400"><span data-en="Prototypes">Prototypes</span></a></li>
+        </ul>
+        <svg class="still" viewBox="-360 4100 720 800" aria-hidden="true"><use href="#scene"/></svg>
       </div>
     </div>
+    <nav class="stops" aria-label="Étapes du parcours" data-en-label="Steps of the path">
+      <button type="button" data-en="Sun">Soleil</button>
+      <button type="button" data-en="Modules">Modules</button>
+      <button type="button" data-en="DC box">Coffret DC</button>
+      <button type="button" data-en="DC bus">Bus DC</button>
+      <button type="button" data-en="Grid">Réseau</button>
+    </nav>
   </div>
 </section>
 
@@ -735,7 +1057,7 @@ textarea.input{min-height:150px;resize:vertical}
 
       <h3 class="p-group" data-en="Energy master's · 2026–2027">Master Énergie · 2026–2027</h3>
 
-      <article class="project feature">
+      <article class="project feature" id="p-bioreacteur">
         <div class="p-info">
           <span class="p-node" aria-hidden="true"></span>
           <h4 data-en="Modelling and optimisation of a bioreactor">Modélisation et optimisation d'un bioréacteur</h4>
@@ -810,7 +1132,7 @@ textarea.input{min-height:150px;resize:vertical}
 
       <h3 class="p-group">BUT GEII · 2022–2026</h3>
 
-      <article class="project">
+      <article class="project" id="p-cablages">
         <div class="p-info">
           <span class="p-node" aria-hidden="true"></span>
           <h4 data-en="Electrical wiring">Câblages électriques</h4>
@@ -834,7 +1156,7 @@ textarea.input{min-height:150px;resize:vertical}
         </div>
       </article>
 
-      <article class="project">
+      <article class="project" id="p-tests">
         <div class="p-info">
           <span class="p-node" aria-hidden="true"></span>
           <h4 data-en="Test sheets and continuity testing">Fiche de tests et tests de continuité</h4>
@@ -880,7 +1202,7 @@ textarea.input{min-height:150px;resize:vertical}
         </div>
       </article>
 
-      <article class="project">
+      <article class="project" id="p-prototypes">
         <div class="p-info">
           <span class="p-node" aria-hidden="true"></span>
           <h4 data-en="Lab work and prototypes">Travaux pratiques et prototypes</h4>
@@ -903,6 +1225,12 @@ textarea.input{min-height:150px;resize:vertical}
 <section class="sec" id="parcours">
   <div class="wrap">
     <h2 class="sec-title" data-en="Background">Parcours</h2>
+    <p class="lead" data-en="After a BUT GEII degree majoring in Automation and Industrial Computing at IUT de Nantes, I am now in the first year of an Energy master's in Saint-Denis, La Réunion. I come from the control cabinet: schematics, wiring, PLCs, drives and HMIs. I am now moving towards solar, direct-current networks and storage.">
+          Après un BUT GEII spécialité Automatisme et informatique industrielle à l'IUT de Nantes,
+          je poursuis en Master 1 Énergie à Saint-Denis de La Réunion. Je viens de l'armoire électrique :
+          schéma, câblage, automate, variateur, IHM. Je m'oriente aujourd'hui vers le solaire,
+          les réseaux en courant continu et le stockage.
+        </p>
     <div class="timeline">
       <div class="tl-rail" aria-hidden="true"><span class="tl-fill"></span></div>
       <div class="entry">
@@ -1184,37 +1512,35 @@ textarea.input{min-height:150px;resize:vertical}
   window.addEventListener('resize', function () { if (window.innerWidth > 860) closeMenu(false); });
   hooks.push(setMenuLabel);
 
-  /* ---------- schéma PV + stockage ---------- */
+  /* ---------- installation PV : puissance, batterie, sens des flux ---------- */
   var plant = (function () {
-    var svg = $('#plantSvg');
-    if (!svg) return { start: function () {} };
-    var range = $('#irr'), oG = $('#outG'), oP = $('#outP'), oB = $('#outB'), socFill = $('#socFill');
-    var f = { pv: $('#fPV'), inv: $('#fInv'), bat: $('#fBat'), ac: $('#fAC') };
-    var off = { pv: 0, inv: 0, bat: 0, ac: 0 };
+    var scene = $('#scene'), range = $('#irr'), socBar = $('#socBar');
+    var o = { G1: $('#outG1'), P1: $('#outP1'), P: $('#outP'), B: $('#outB') };
+    var g = { ray: $('#gRay'), pv: $('#gPV'), inv: $('#gInv'), bat: $('#gBat'), ac: $('#gAC') };
+    var off = { ray: 0, pv: 0, inv: 0, bat: 0, ac: 0 };
     var PC = 2.4;            // puissance crête : 6 × 400 Wc = 2,4 kWc
-    var G = +range.value, soc = 0.62, running = false, visible = true, last = 0, acc = 0;
+    var G = +range.value, ramp = 1, soc = 0.62, visible = true, last = 0, acc = 0;
 
     function nf(n, d) { return n.toLocaleString(lang === 'en' ? 'en-GB' : 'fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); }
     function mode() { return G > 0 ? (soc >= 0.995 ? 'full' : 'charge') : (soc <= 0.105 ? 'empty' : 'discharge'); }
     function speeds() {
-      var s = G / 1000, m = mode(), v = s > 0 ? Math.max(s, 0.08) : 0;
-      if (G > 0) return { pv: v, inv: m === 'charge' ? v * 0.6 : v, bat: m === 'charge' ? v * 0.4 : 0 };
-      return m === 'discharge' ? { pv: 0, inv: 0.45, bat: -0.45 } : { pv: 0, inv: 0, bat: 0 };
+      var s = G / 1000, m = mode(), v = s > 0 ? Math.max(s, 0.08) : 0, i, b;
+      if (G > 0) { i = m === 'charge' ? v * 0.6 : v; b = m === 'charge' ? v * 0.4 : 0; }
+      else { i = m === 'discharge' ? 0.45 : 0; b = -i; }
+      return { ray: v, pv: v, inv: i, bat: b, ac: i };
     }
+    function set(el, v) { if (el.textContent !== v) el.textContent = v; }
     function paint() {
       var sp = speeds();
-      f.pv.classList.toggle('on', sp.pv !== 0);
-      f.inv.classList.toggle('on', sp.inv !== 0);
-      f.ac.classList.toggle('on', sp.inv !== 0);
-      f.bat.classList.toggle('on', sp.bat !== 0);
-      f.bat.classList.toggle('rev', sp.bat < 0);
-      oG.textContent = nf(G, 0) + '\u00a0W/m²';
-      oP.textContent = '≈\u00a0' + nf(PC * G / 1000, 2) + '\u00a0kW';
-      oB.textContent = t(mode()) + ' · ' + Math.round(soc * 100) + (lang === 'en' ? '%' : '\u202f%');
+      for (var k in g) g[k].classList.toggle('on', sp[k] !== 0);
+      set(o.G1, nf(G * ramp, 0) + '\u00a0W/m²');
+      set(o.P1, '≈\u00a0' + nf(PC * G * ramp / 1000, 2) + '\u00a0kW');
+      set(o.P, '≈\u00a0' + nf(PC * G / 1000, 2) + '\u00a0kW');
+      set(o.B, t(mode()) + ' · ' + Math.round(soc * 100) + (lang === 'en' ? '%' : '\u202f%'));
       range.style.setProperty('--pct', (G / 10) + '%');
       range.setAttribute('aria-valuetext', nf(G, 0) + '\u00a0W/m²');
-      svg.style.setProperty('--sun', (0.25 + 0.75 * G / 1000).toFixed(2));
-      socFill.style.transform = 'scaleY(' + soc.toFixed(3) + ')';
+      scene.style.setProperty('--sun', (0.3 + 0.7 * G / 1000).toFixed(2));
+      socBar.setAttribute('width', (112 * soc).toFixed(1));
     }
     function frame(ts) {
       requestAnimationFrame(frame);
@@ -1222,28 +1548,22 @@ textarea.input{min-height:150px;resize:vertical}
       last = ts;
       if (!visible) return;
       var sp = speeds(), m = mode();
-      if (m === 'charge') soc = Math.min(1, soc + dt * 0.025 * Math.max(G / 1000, 0.1));
+      if (m === 'charge') soc = Math.min(1, soc + dt * 0.008 * Math.max(G / 1000, 0.1));
       else if (m === 'discharge') soc = Math.max(0.1, soc - dt * 0.018);
-      var v = { pv: sp.pv, inv: sp.inv, bat: sp.bat, ac: sp.inv };
-      for (var k in v) {
-        off[k] = (off[k] - v[k] * 70 * dt) % 12;
-        f[k].style.strokeDashoffset = off[k];
+      for (var k in sp) {
+        if (!sp[k]) continue;
+        off[k] = (off[k] - sp[k] * 130 * dt) % 60;   // 60 : multiple commun des motifs de tirets
+        g[k].style.strokeDashoffset = off[k].toFixed(1);
       }
       acc += dt;
       if (acc > 0.2) { acc = 0; paint(); }
     }
     range.addEventListener('input', function () { G = +range.value; paint(); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe(svg);
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; }).observe($('.stage'));
     hooks.push(paint);
     paint();
-    return {
-      start: function () {
-        if (running) return;
-        running = true;
-        svg.classList.add('live');
-        if (!reduced) requestAnimationFrame(frame);
-      }
-    };
+    if (!reduced) requestAnimationFrame(frame);
+    return { ramp: function (v) { ramp = v; paint(); } };
   })();
 
   /* ---------- copier l'adresse ---------- */
@@ -1417,24 +1737,93 @@ textarea.input{min-height:150px;resize:vertical}
 
   if (!motion) {
     $$('.project').forEach(function (p) { p.classList.add('live'); });
-    plant.start();
     return;
   }
 
-  /* ---------- le moment animé de la page : le nom s'ouvre, le schéma se trace, le sectionneur se ferme ---------- */
+  /* ---------- arrivée : le nom s'ouvre ---------- */
   var chars = [];
   $$('.hero-title .word').forEach(function (w) { chars = chars.concat(splitChars(w)); });
   gsap.set('.hero-title', { autoAlpha: 1 });
-  gsap.set('#blade', { svgOrigin: '352 176', rotation: -36 });
   gsap.timeline({ defaults: { ease: 'power3.out' } })
     .fromTo(chars, { yPercent: 115 }, { yPercent: 0, duration: 0.9, ease: 'power4.out', stagger: 0.03 }, 0)
     .fromTo('.hero-title', { '--wdth': 64 }, { '--wdth': 100, duration: 1.3, ease: 'expo.out' }, 0)
-    .fromTo('.hero [data-intro]', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.05 }, 0.2)
-    .fromTo('.plant', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 0.2)
-    .fromTo('.plant .wire', { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, stagger: 0.05, ease: 'power2.inOut' }, 0.4)
-    .fromTo('.plant .cmp', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, stagger: 0.05 }, 0.7)
-    .to('#blade', { rotation: 0, duration: 0.5, ease: 'back.out(2.2)' }, 1.5)
-    .call(plant.start, null, 1.85);
+    .fromTo('[data-intro]', { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.6, stagger: 0.05 }, 0.2);
+
+  /* ---------- parcours du courant : la caméra descend, la « tête » du courant avance ---------- */
+  (function () {
+    var story = $('.story'), stage = $('.stage'), world = $('#world'), headRect = $('#head');
+    var panels = $$('.panel'), stops = $$('.stops button');
+    var STOP = [0, 2.75, 5.35, 7.5, 9.8], END = 10;            // position de chaque étape sur la frise
+    var cam = { p: 0 }, head = { y: 560 }, ramp = { v: 0 }, view = { s: 1, x: 0, y: 0, c: [] };
+
+    function place() {
+      var i = Math.min(3, Math.floor(cam.p)), y = view.c[i] + (view.c[i + 1] - view.c[i]) * (cam.p - i);
+      world.style.transform = 'translate3d(' + (view.x - 700 * view.s).toFixed(1) + 'px,' + (view.y - y * view.s).toFixed(1) + 'px,0)';
+    }
+    function layout() {
+      var w = stage.clientWidth, h = stage.clientHeight;
+      if (w > 900) {
+        view.s = Math.min(h / 1000, w * 0.32 / 330, 1.25);
+        view.x = w * (w > 1180 ? 0.67 : 0.7); view.y = h / 2 + 24;
+        view.c = [470, 1560, 2500, 3480, 4500];
+      } else {
+        var zone = h - (h > 600 ? 364 : 318);                                     // hauteur laissée au dessin au-dessus du texte
+        view.s = Math.max(0.34, Math.min(w / 650, zone / 700));
+        view.x = w / 2; view.y = 64 + zone / 2;
+        view.c = [430 + (view.y - 72 - 150 * view.s) / view.s, 1540, 2500, 3480, 4480];
+      }
+      world.style.width = 1400 * view.s + 'px';
+      world.style.height = 5000 * view.s + 'px';
+      place();
+    }
+    layout();
+    window.addEventListener('resize', layout);
+    // téléphone tourné à l'horizontale : trop bas pour la scène, on repasse à la version empilée
+    var low = window.matchMedia(LOW);
+    if (low.addEventListener) low.addEventListener('change', function () {
+      if (!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) location.reload();
+    });
+
+    gsap.set('#knob', { svgOrigin: '0 2579', rotation: 90 });
+    var tl = gsap.timeline({
+      defaults: { ease: 'none' },
+      onUpdate: mark,
+      scrollTrigger: { trigger: story, start: 'top top', end: 'bottom bottom', scrub: 0.35 }
+    });
+    // caméra
+    [[0.4, 2.0], [3.3, 4.6], [5.8, 7.0], [8.1, 9.3]].forEach(function (m, i) {
+      tl.to(cam, { p: i + 1, duration: m[1] - m[0], ease: 'power2.inOut', onUpdate: place }, m[0]);
+    });
+    // tête du courant : elle attend devant -Q1 tant que le sectionneur est ouvert
+    [[0.1, 1.7, 1330], [1.9, 2.8, 1700], [3.2, 4.5, 2504], [5.2, 5.7, 2810], [5.8, 7.1, 3300], [7.1, 7.9, 3800], [8.1, 9.2, 4430], [9.2, 9.7, 5000]].forEach(function (m) {
+      tl.to(head, { y: m[2], duration: m[1] - m[0], onUpdate: function () { headRect.setAttribute('height', head.y.toFixed(0)); } }, m[0]);
+    });
+    headRect.setAttribute('height', head.y);
+    // étapes
+    tl.fromTo('.lit', { opacity: 0 }, { opacity: 0.26, duration: 0.3, stagger: 0.12 }, 1.8)
+      .fromTo('#shine', { x: 0 }, { x: 1100, duration: 1.6 }, 1.6)
+      .to(ramp, { v: 1, duration: 0.95, onUpdate: function () { plant.ramp(ramp.v); } }, 1.75)
+      .to('#knob', { rotation: 0, duration: 0.35, ease: 'power2.inOut' }, 4.85)
+      .fromTo('.win', { opacity: 0.08 }, { opacity: 1, duration: 0.3, stagger: 0.04 }, 9.2)
+      .to({}, { duration: 0.01 }, END - 0.01);
+    plant.ramp(0);
+    // textes : le suivant arrive quand le précédent est parti
+    [[0, 0.55], [1.35, 3.4], [3.85, 5.9], [6.25, 8.2], [8.55, 0]].forEach(function (m, i) {
+      if (i) tl.fromTo(panels[i], { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: 'power2.out', immediateRender: false }, m[0]);
+      if (m[1]) tl.fromTo(panels[i], { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -24, duration: 0.35, ease: 'power1.in', immediateRender: false }, m[1]);
+    });
+
+    function mark() {
+      var n = Math.round(cam.p);
+      stops.forEach(function (b, i) { if (i === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    }
+    mark();
+    stops.forEach(function (b, i) {
+      b.addEventListener('click', function () {
+        window.scrollTo({ top: story.offsetTop + (story.offsetHeight - stage.clientHeight) * STOP[i] / END, behavior: 'smooth' });
+      });
+    });
+  })();
 
   /* ---------- projets : le « courant » descend le long du rail ---------- */
   var spark = $('.rail-spark'), rail = $('.rail');

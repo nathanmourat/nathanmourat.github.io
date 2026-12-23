@@ -4,8 +4,8 @@ Site statique : une seule page `index.html` (HTML, CSS, JavaScript), servie par 
 
 - Animations : GSAP 3.12.5 + ScrollTrigger (CDN cdnjs). Sans GSAP, ou avec « réduire les animations » activé, tout le contenu reste affiché sans animation.
 - Polices (Google Fonts) : Archivo pour les titres, IBM Plex Sans pour les textes, IBM Plex Mono pour les données uniquement (mesures, dates, repères).
-- Mouvement : un moment animé en haut de page (nom et schéma), le rail des projets et le dévoilement des photos. Le texte reste toujours visible.
-- Schéma PV + stockage du haut de page : SVG animé en JavaScript, curseur d'ensoleillement (démo illustrative, P ≈ Pc × G / 1000).
+- Mouvement : un parcours au défilement en haut de page, le rail des projets et le dévoilement des photos.
+- Parcours du courant (haut de page) : un seul dessin SVG vertical en cinq étapes (soleil, modules, coffret DC, bus DC, réseau). La caméra descend au défilement, le courant attend que -Q1 soit fermé. Curseur d'ensoleillement à l'étape Bus DC (démo illustrative, P ≈ Pc × G / 1000, convertisseur MPPT non représenté). Sans animation, ou sur téléphone à l'horizontale, les étapes s'empilent avec une vue fixe chacune.
 - Bilingue FR / EN : chaque texte traduit porte un attribut `data-en`.
 
 ## Formulaire de contact
