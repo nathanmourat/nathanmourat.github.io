@@ -26,5 +26,7 @@ Settings > Pages > Source : branche `main`, dossier `/ (root)`. Le site est serv
 ## Fichiers
 
 - `index.html` : page complète (structure, styles, script)
+- `coffret.js` : visionneuse 3D du coffret DC (three.js), chargée à l'approche de la section
+- `coffret-dc.glb` : modèle 3D réalisé avec Blender ; `coffret-dc.webp` : image de repli
 - `*.jpg` : photos des projets, à la racine
 - `.nojekyll` : désactive le traitement Jekyll de GitHub Pages

@@ -460,6 +460,38 @@ textarea.input{min-height:150px;resize:vertical}
 .lb-prev{left:clamp(8px,2vw,24px)}
 .lb-next{right:clamp(8px,2vw,24px)}
 
+/* ---- coffret DC en 3D ---- */
+.box3d{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,4.5vw,64px);align-items:start}
+@media (max-width:900px){.box3d{grid-template-columns:minmax(0,1fr)}}
+.box3d-view{position:relative;aspect-ratio:1;overflow:hidden;border:1px solid var(--line);background:radial-gradient(circle at 60% 42%,#1d2a32,var(--bg-2) 72%)}
+.box3d-view canvas{position:absolute;inset:0;display:block;opacity:0;cursor:grab;transition:opacity .3s}
+.box3d-view canvas:active{cursor:grabbing}
+.box3d-view canvas:focus-visible{outline-offset:-4px}
+.box3d-view img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .3s .1s}
+.box3d.ready canvas{opacity:1}
+.box3d.ready img{opacity:0;pointer-events:none}
+.box3d-tag{position:absolute;left:0;top:0;min-width:44px;min-height:32px;padding:0 8px;border:1px solid rgba(255,161,46,.6);background:rgba(10,15,18,.84);color:var(--accent);font:500 .85rem var(--mono);cursor:pointer}
+@media (max-width:480px){.box3d-tag{min-width:40px;padding:0 4px;font-size:.8rem}}
+.box3d-tag[hidden]{display:none}
+.box3d-tag.on{background:var(--accent);color:var(--accent-ink)}
+.box3d-ctrl{display:none;flex-wrap:wrap;gap:10px;margin-top:12px}
+.box3d.ready .box3d-ctrl{display:flex}
+.box3d-ctrl .btn{min-height:44px;font-size:.95rem}
+[aria-pressed=true] .s-off,[aria-pressed=false] .s-on{display:none}
+.box3d-state{display:none;margin:12px 0 0;font-size:.95rem;color:var(--ink-2)}
+.box3d.ready .box3d-state{display:block}
+.box3d-ctrl:has(#boxQ1[aria-pressed=true]) + .box3d-state .q-on,.box3d-ctrl:has(#boxQ1[aria-pressed=false]) + .box3d-state .q-off{display:none}
+.box3d-intro{margin:0 0 20px;max-width:46ch;color:var(--ink-2);font-size:1.06rem}
+.box3d-list details{border-top:1px solid var(--line-2)}
+.box3d-list details:last-child{border-bottom:1px solid var(--line-2)}
+.box3d-list summary{display:grid;grid-template-columns:3.4rem 1fr auto;align-items:center;min-height:54px;list-style:none;cursor:pointer;font-weight:500}
+.box3d-list summary::-webkit-details-marker{display:none}
+.box3d-list summary b{font:500 1rem var(--mono);color:var(--accent)}
+.box3d-list summary::after{content:"";width:9px;height:9px;margin-right:6px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s var(--ease)}
+.box3d-list [open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.box3d-list p{margin:0;padding:0 24px 18px 3.4rem;color:var(--ink-2)}
+.box3d-note{margin:16px 0 0;font-size:.88rem;color:var(--muted)}
+
 /* ---- états d'entrée (seulement si GSAP est actif) ---- */
 .motion .hero-title,.motion [data-intro]{opacity:0}
 
@@ -473,7 +505,7 @@ textarea.input{min-height:150px;resize:vertical}
 /* ---- impression ---- */
 @media print{
   :root{--bg:#fff;--bg-2:#fff;--surface:#fff;--ink:#000;--ink-2:#222;--muted:#333;--dim:#555;--line:#ccc;--line-2:#bbb;--accent:#a85500}
-  .topbar,.bg,.marquee,.step figure,.stops,.irr,.menu,.lb,.form,.sent,.copy,.cta,.skip,.rail,.tl-rail,.p-node{display:none!important}
+  .topbar,.bg,.marquee,.step figure,.stops,.irr,.box3d-ctrl,.box3d-state,.menu,.lb,.form,.sent,.copy,.cta,.skip,.rail,.tl-rail,.p-node{display:none!important}
   .sec{padding-block:20px}
   .motion .story,.motion .stage{position:static;height:auto}
   .motion .step,.motion .panel{position:static;width:auto;opacity:1!important;visibility:visible!important}
@@ -705,6 +737,36 @@ textarea.input{min-height:150px;resize:vertical}
           <li><span class="screw" aria-hidden="true"></span><span class="tn" aria-hidden="true">01</span><span data-en="French — native">Français — langue maternelle</span></li>
           <li><span class="screw" aria-hidden="true"></span><span class="tn" aria-hidden="true">02</span><span data-en="English — C1 (university assessment)">Anglais — C1 (évaluation universitaire)</span></li>
         </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="coffret">
+  <div class="wrap">
+    <h2 class="sec-title" data-en="Inside the DC box">Dans le coffret DC</h2>
+    <div class="box3d">
+      <div>
+        <div class="box3d-view" role="group" aria-label="Coffret DC en 3D. Flèches du clavier pour tourner." data-en-label="DC box in 3D. Use the arrow keys to rotate.">
+          <img src="coffret-dc.webp" width="1200" height="1200" loading="lazy" alt="Coffret DC ouvert : porte-fusibles, interrupteur-sectionneur et parafoudre en haut, bornier en bas" data-en-alt="Open DC box: fuse holders, switch-disconnector and surge arrester at the top, terminal block at the bottom">
+        </div>
+        <div class="box3d-ctrl">
+          <button type="button" class="btn" id="boxQ1" aria-pressed="false"><span class="s-off" data-en="Open -Q1">Ouvrir -Q1</span><span class="s-on" data-en="Close -Q1">Fermer -Q1</span></button>
+          <button type="button" class="btn" id="boxDoor" aria-pressed="false"><span class="s-off" data-en="Close the door">Fermer la porte</span><span class="s-on" data-en="Open the door">Ouvrir la porte</span></button>
+          <button type="button" class="btn" id="boxReset" data-en="Full view">Vue d'ensemble</button>
+        </div>
+        <p class="box3d-state" role="status"><span class="q-on" data-en="-Q1 closed: the string supplies the output.">-Q1 fermé : la chaîne alimente la sortie.</span><span class="q-off" data-en="-Q1 open: the output is disconnected from the string. Upstream, the voltage remains as long as there is daylight.">-Q1 ouvert : la sortie est séparée de la chaîne. En amont, la tension reste présente tant qu'il fait jour.</span></p>
+      </div>
+      <div>
+        <p class="box3d-intro" data-en="The box of a six-module string. Turn it, operate -Q1, and pick a tag to see what each device is for.">Le coffret d'une chaîne de six modules. Faites-le tourner, manœuvrez -Q1 et choisissez un repère pour voir à quoi sert chaque appareil.</p>
+        <div class="box3d-list">
+          <details name="coffret" data-part="X1"><summary><b>-X1</b><span data-en="Terminal block">Bornier</span></summary><p data-en="The string arrives on terminals 1 and 2 and leaves on 5 and 6. Each terminal has its number, the same as on the schematic.">La chaîne arrive sur les bornes 1 et 2 et repart sur les bornes 5 et 6. Chaque borne a son numéro, le même que sur le schéma.</p></details>
+          <details name="coffret" data-part="F1"><summary><b>-F1</b><span data-en="gPV fuse holders">Porte-fusibles gPV</span></summary><p data-en="One fuse per pole, which breaks the circuit on overcurrent. A fuse holder is never opened under load: direct current has no zero crossing, so the arc does not go out by itself. Open -Q1 first. With a single string they are optional; they matter when several strings are in parallel.">Un fusible par pôle, qui coupe en cas de surintensité. On n'ouvre jamais un porte-fusible en charge : le courant continu ne passe pas par zéro, donc l'arc ne s'éteint pas de lui-même. On ouvre d'abord -Q1. Avec une seule chaîne ils sont facultatifs ; ils deviennent utiles quand plusieurs chaînes sont en parallèle.</p></details>
+          <details name="coffret" data-part="Q1"><summary><b>-Q1</b><span data-en="DC switch-disconnector">Interrupteur-sectionneur DC</span></summary><p data-en="It breaks the current under load, then isolates the output on both poles. Before any work downstream, you still check that no voltage is present.">Il coupe le courant en charge, puis isole la sortie sur les deux pôles. Avant d'intervenir en aval, on vérifie quand même l'absence de tension.</p></details>
+          <details name="coffret" data-part="F2"><summary><b>-F2</b><span data-en="DC surge arrester">Parafoudre DC</span></summary><p data-en="It diverts overvoltages, mainly caused by lightning, to earth. The green indicators show that the cartridges are in working order.">Il écoule vers la terre les surtensions, surtout celles dues à la foudre. Les voyants verts indiquent que les cartouches sont en état.</p></details>
+          <details name="coffret" data-part="PE"><summary><b>PE</b><span data-en="Earth terminals">Bornes de terre</span></summary><p data-en="They connect the surge arrester and the exposed metal parts to earth, with green-and-yellow conductors.">Elles relient à la terre le parafoudre et les masses métalliques, avec des conducteurs vert et jaune.</p></details>
+        </div>
+        <p class="box3d-note" data-en="Principle model made with Blender, indicative dimensions.">Modèle de principe réalisé avec Blender, dimensions indicatives.</p>
       </div>
     </div>
   </div>
@@ -1031,6 +1093,7 @@ textarea.input{min-height:150px;resize:vertical}
   <button type="button" class="lb-btn lb-next" id="lbNext" aria-label="Image suivante" data-en-label="Next image"><svg class="ico" aria-hidden="true"><use href="#i-right"/></svg></button>
 </dialog>
 
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
@@ -1188,6 +1251,18 @@ textarea.input{min-height:150px;resize:vertical}
     range.addEventListener('input', paint);
     hooks.push(paint);
     paint();
+  })();
+
+  /* ---------- coffret 3D : chargé à l'approche ; sans WebGL ou sans réseau, l'image et la liste suffisent ---------- */
+  (function () {
+    var box = $('.box3d-view'), c = navigator.connection;
+    if (!('IntersectionObserver' in window) || (c && c.saveData)) return;
+    var io = new IntersectionObserver(function (e) {
+      if (!e[0].isIntersecting) return;
+      io.disconnect();
+      import('./coffret.js').catch(function () {});
+    }, { rootMargin: '700px 0px' });
+    io.observe(box);
   })();
 
   /* ---------- copier l'adresse ---------- */
